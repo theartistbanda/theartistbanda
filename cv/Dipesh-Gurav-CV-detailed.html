@@ -8,8 +8,11 @@
   Job Desk and Pattern Desk in place of Job App Assistant, the one-page's tools (Claude MCP and GitHub, no v0).
   Later on 2 Dec (Dipesh): no bold to highlight content (only the entry names), AutoQA without "my last product",
   and his skills keywords added (a Planning & mapping row, A/B testing, UX and UI terms, branding and iconography).
+  Then (Dipesh): Android and iOS, Typeform, micro-interactions, information architecture, JavaScript, and
+  "Creating design systems from scratch with token architecture" (his skill; the TaskUs entry still says he
+  extended that company's global foundation, rule 12); "Problem framing with PM and engineering" went.
   To stay on two pages: the closing Portfolio, Behance and references line went (the header has both links),
-  skills rows have 2pt padding and the line spacing is 1.45.
+  skills rows have 1.5pt padding, entries 2.5pt between them, headings 9pt and 4pt around them, line spacing 1.45.
   For his own downloads: not on the site, and kept off it by .vercelignore.
   Make the PDF from the repo root: weasyprint cv/Dipesh-Gurav-CV-detailed.html Dipesh-Gurav-CV-Detailed.pdf
   (somewhere outside the repo). Needs cv/fonts/CV-Mono.ttf and CV-Mono-Bold.ttf (docs/cv/make_cv_mono.py).
@@ -66,7 +69,7 @@ a { color: inherit; text-decoration: none; }
 /* Sections */
 h2 {
   font-family: "CV Mono"; font-weight: 700; font-size: 7.2pt; letter-spacing: 0.046em;
-  color: var(--accent); text-transform: uppercase; margin: 10pt 0 5pt;   /* 12pt 0 6pt before the 2 Dec update */
+  color: var(--accent); text-transform: uppercase; margin: 9pt 0 4pt;   /* 12pt 0 6pt before the 2 Dec updates */
 }
 
 /* Roles */
@@ -80,15 +83,15 @@ h2 {
 .meta { font-family: "CV Mono"; font-size: 6.4pt; line-height: 9.4pt; letter-spacing: -0.007em; color: var(--muted); text-transform: uppercase; margin: 2pt 0 6pt; }
 
 /* Entries: a dash, then the text with a hanging indent */
-/* 3pt between entries since the 2 Dec update (4.6pt before), so the added content still fits on two pages */
-.item { padding-left: 3.9mm; text-indent: -3.9mm; margin-bottom: 3pt; page-break-inside: avoid; }
+/* 2.5pt between entries since the 2 Dec updates (4.6pt before), so the added content still fits on two pages */
+.item { padding-left: 3.9mm; text-indent: -3.9mm; margin-bottom: 2.5pt; page-break-inside: avoid; }
 .item:last-child { margin-bottom: 0; }
 .item::before { content: "– "; color: var(--accent); }
 
 /* Skills */
 .skills { display: table; width: 100%; }
 .skills .row { display: table-row; }
-.skills .k, .skills .v { display: table-cell; vertical-align: baseline; padding: 2pt 0; }   /* 3pt before the skills were added */
+.skills .k, .skills .v { display: table-cell; vertical-align: baseline; padding: 1.5pt 0; }   /* 3pt before the skills were added */
 .skills .k { width: 128pt; font-family: "CV Mono"; font-weight: 700; font-size: 6.6pt; letter-spacing: -0.043em; color: var(--ink); text-transform: uppercase; }
 
 /* Education */
@@ -155,12 +158,12 @@ h2 {
 <section>
   <h2>Skills &amp; Expertise</h2>
   <div class="skills">
-    <div class="row"><div class="k">Discovery &amp; research</div><div class="v">Problem framing with PM and engineering · UX and user research · user interviews · surveys and heatmaps · competitor analysis · heuristic reviews · usability testing · empathy maps · user personas</div></div>
-    <div class="row"><div class="k">Planning &amp; mapping</div><div class="v">PRD writing · MoSCoW prioritisation · user journey mapping · behaviour mapping · storyboarding</div></div>
+    <div class="row"><div class="k">Discovery &amp; research</div><div class="v">UX and user research · user interviews · surveys (Typeform) and heatmaps · competitor analysis · heuristic reviews · usability testing · empathy maps · user&nbsp;personas</div></div>
+    <div class="row"><div class="k">Planning &amp; mapping</div><div class="v">PRD writing · MoSCoW prioritisation · information architecture · user journey mapping · behaviour mapping · storyboarding</div></div>
     <div class="row"><div class="k">Data &amp; outcomes</div><div class="v">Funnel and analytics review · A/B testing · product instrumentation (DAU/MAU, engagement, AI quality, cost) · success metrics · conversion</div></div>
-    <div class="row"><div class="k">Interaction &amp; craft</div><div class="v">User experience (UX) design · UI design · visual design · mobile and web apps · flows, wireframing and prototypes · edge cases and error states · AI products (RAG chat, agent builders, observability, guardrails) · behavioural design and gamification · motion (Lottie) · UX writing · right-to-left and multilingual</div></div>
-    <div class="row"><div class="k">Systems &amp; accessibility</div><div class="v">Extending and scaling design systems across shipped products · WCAG 2.2 AA · branding and brand guidelines · iconography · Figma libraries · developer handover specs</div></div>
-    <div class="row"><div class="k">AI, tools &amp; code</div><div class="v">Figma · Claude, Claude Code and Claude MCP · Cursor · Figma Make · Lovable · GitHub and Vercel · HTML/CSS · Three.js</div></div>
+    <div class="row"><div class="k">Interaction &amp; craft</div><div class="v">User experience (UX) design · UI design · visual design · Android, iOS and web apps · flows, wireframing and prototypes · edge cases and error states · AI products (RAG chat, agent builders, observability, guardrails) · behavioural design and gamification · motion (Lottie) and micro-interactions · UX writing · right-to-left and multilingual</div></div>
+    <div class="row"><div class="k">Systems &amp; accessibility</div><div class="v">Creating design systems from scratch with token architecture · extending and scaling them across shipped products · WCAG 2.2 AA · branding and brand guidelines · iconography · Figma libraries · developer handover specs</div></div>
+    <div class="row"><div class="k">AI, tools &amp; code</div><div class="v">Figma · Claude, Claude Code and Claude MCP · Cursor · Figma Make · Lovable · GitHub and Vercel · HTML/CSS · JavaScript · Three.js</div></div>
     <div class="row"><div class="k">Collaboration</div><div class="v">Hiring and mentoring designers · feedback in both directions · working through constraints with engineers · stakeholder reviews</div></div>
   </div>
 </section>
