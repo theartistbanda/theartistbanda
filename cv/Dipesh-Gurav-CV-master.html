@@ -8,6 +8,7 @@
   operational costs each decreased by 20%. 35,000 people a day in 14 countries is TaskUs-suite level only.
   Behance is behance.net/dipesh_gurav. No location on the role lines. Links are clickable, same text colour, no underline.
   Title is "Lead Product Designer" (24 Nov 2026), the same as the LinkedIn headline.
+  2 Dec 2026 (Dipesh): the website's greys (ink, ink2, mute, line, white paper) in place of the warm accent and cream.
   29 Nov 2026 (Dipesh): matched to his updated copy: Repos Pay links to its case study, and the domain labels have
   no letter-spacing and 7pt before them. Job Desk and Pattern Desk keep their separate links (27 Nov).
   27 Nov 2026 (Dipesh): no domains in the title; each position carries its own (TaskUs: Enterprise SaaS, AI, B2B;
@@ -37,13 +38,15 @@
 @font-face { font-family: "CV Mono"; font-weight: 700; src: url("fonts/CV-Mono-Bold.ttf"); }
 
 :root {
-  --ink: #1A1A1A;
-  --body: #3C3C3C;
-  --muted: #8A8A86;
-  --contact: #6F6F6B;
-  --rust: #AE4A28;
-  --rule: #DDD9D2;
-  --paper: #FCFBF7;
+  /* The website's own greys since 2 Dec 2026 (Dipesh): the earlier warm accent, cream paper and warm greys
+     read as a generic AI-made CV at a glance. Same values as theme.css (light): ink, ink2, mute, line, paper. */
+  --ink: #111111;      /* --ink */
+  --body: #4A4A4A;     /* --ink2 */
+  --muted: #6B6B6B;    /* --mute */
+  --contact: #6B6B6B;  /* --mute */
+  --accent: #111111;   /* --accent, which is ink on the site */
+  --rule: #E7E7E7;     /* --line: ink at 10% on white */
+  --paper: #FFFFFF;    /* --paper */
 }
 
 @page { size: A4; margin: 17mm 19mm 15mm 19mm; background: var(--paper); }
@@ -67,13 +70,13 @@ a { color: inherit; text-decoration: none; }
 .header .left, .header .right { display: table-cell; vertical-align: top; }
 .header .right { text-align: right; }
 .name { font-family: "DejaVu Serif", serif; font-weight: 700; font-size: 24pt; line-height: 1.1; color: var(--ink); margin: 0; }
-.title { font-family: "CV Mono"; font-size: 7pt; letter-spacing: 0.045em; color: var(--rust); text-transform: uppercase; margin-top: 5pt; }
+.title { font-family: "CV Mono"; font-size: 7pt; letter-spacing: 0.045em; color: var(--accent); text-transform: uppercase; margin-top: 5pt; }
 .contact { font-family: "CV Mono"; font-size: 6.8pt; line-height: 12pt; letter-spacing: -0.028em; color: var(--contact); padding-top: 2pt; }
 
 /* Sections */
 h2 {
   font-family: "CV Mono"; font-weight: 700; font-size: 7.2pt; letter-spacing: 0.046em;
-  color: var(--rust); text-transform: uppercase; margin: 15pt 0 7pt;
+  color: var(--accent); text-transform: uppercase; margin: 15pt 0 7pt;
 }
 .profile { font-size: 10pt; line-height: 1.6; color: var(--ink); }
 
@@ -83,7 +86,7 @@ h2 {
 .role-head { display: table; width: 100%; }
 .role-head .t, .role-head .d { display: table-cell; vertical-align: baseline; }
 .role-head .t { font-size: 10.6pt; font-weight: 700; color: var(--ink); }
-.role-head .t .co { color: var(--rust); }
+.role-head .t .co { color: var(--accent); }
 .role-head .d { padding-left: 10pt; text-align: right; font-family: "CV Mono"; font-size: 6.8pt; color: var(--muted); white-space: nowrap; text-transform: uppercase; }
 .tags { font-family: "CV Mono"; font-size: 6.4pt; font-weight: 400; letter-spacing: 0; color: var(--muted); text-transform: none; margin-left: 7pt; white-space: nowrap; }
 .meta { font-family: "CV Mono"; font-size: 6.4pt; line-height: 9.4pt; letter-spacing: -0.007em; color: var(--muted); text-transform: uppercase; margin: 2pt 0 7pt; }
