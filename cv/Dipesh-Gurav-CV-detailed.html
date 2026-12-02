@@ -6,6 +6,10 @@
   CV (cv/Dipesh-Gurav-CV-master.html), which sets the wording: Lead title with no domains, domains after each
   position, Maestro, EvaluateUs and LevelUp as on the one-page, design systems for LevelUp and EvaluateUs,
   Job Desk and Pattern Desk in place of Job App Assistant, the one-page's tools (Claude MCP and GitHub, no v0).
+  Later on 2 Dec (Dipesh): no bold to highlight content (only the entry names), AutoQA without "my last product",
+  and his skills keywords added (a Planning & mapping row, A/B testing, UX and UI terms, branding and iconography).
+  To stay on two pages: the closing Portfolio, Behance and references line went (the header has both links),
+  skills rows have 2pt padding and the line spacing is 1.45.
   For his own downloads: not on the site, and kept off it by .vercelignore.
   Make the PDF from the repo root: weasyprint cv/Dipesh-Gurav-CV-detailed.html Dipesh-Gurav-CV-Detailed.pdf
   (somewhere outside the repo). Needs cv/fonts/CV-Mono.ttf and CV-Mono-Bold.ttf (docs/cv/make_cv_mono.py).
@@ -43,7 +47,7 @@ body {
   margin: 0;
   font-family: "DejaVu Sans", sans-serif;
   font-size: 9.4pt;
-  line-height: 1.47;
+  line-height: 1.45;   /* 1.47 before the skills were added, 2 Dec 2026 */
   color: var(--body);
   background: var(--paper);
 }
@@ -84,7 +88,7 @@ h2 {
 /* Skills */
 .skills { display: table; width: 100%; }
 .skills .row { display: table-row; }
-.skills .k, .skills .v { display: table-cell; vertical-align: baseline; padding: 3pt 0 3.06pt; }   /* the original row pitch */
+.skills .k, .skills .v { display: table-cell; vertical-align: baseline; padding: 2pt 0; }   /* 3pt before the skills were added */
 .skills .k { width: 128pt; font-family: "CV Mono"; font-weight: 700; font-size: 6.6pt; letter-spacing: -0.043em; color: var(--ink); text-transform: uppercase; }
 
 /* Education */
@@ -111,7 +115,7 @@ h2 {
 
 <section>
   <h2>Profile</h2>
-  <p>Lead product designer with <strong>9 years</strong> of experience in consumer apps, fintech and enterprise AI. Often the only designer, I take products from the first research session to developer handover. I designed <strong>a consumer app with over a million downloads</strong> and <strong>TaskGPT, an enterprise AI suite of 11 live products</strong>. I also designed <strong>a credit platform that lenders and borrowers both trust</strong>. I start with the decision a person must make, explore more than one direction, and give a clear reason for each choice. I use AI every day to find research and hunt edge cases. I prototype in code, and I build my own AI&nbsp;agent&nbsp;tools.</p>
+  <p>Lead product designer with 9 years of experience in consumer apps, fintech and enterprise AI. Often the only designer, I take products from the first research session to developer handover. I designed a consumer app with over a million downloads and TaskGPT, an enterprise AI suite of 11 live products. I also designed a credit platform that lenders and borrowers both trust. I start with the decision a person must make, explore more than one direction, and give a clear reason for each choice. I use AI every day to find research and hunt edge cases. I prototype in code, and I build my own AI&nbsp;agent&nbsp;tools.</p>
 </section>
 
 <section>
@@ -120,11 +124,11 @@ h2 {
   <div class="role">
     <div class="role-head"><div class="t">Lead Product Designer <span class="co">· TaskUs</span><span class="tags">Enterprise SaaS · AI · B2B</span></div><div class="d">Apr 2021 – Jul 2026</div></div>
     <div class="meta">Founding and only designer, Digital IT · Multi-tenant products sold to clients on subscription · Around 35,000 daily users in 14 countries</div>
-    <p class="item"><strong>EvaluateUs (AI-scored assessments):</strong> An AI scored hiring, coaching and training assessments. I pushed for the move from typed questions to an AI customer on mock calls. Three people read each result. The candidate asks: how did I do? The assessor asks: can I trust this score? The manager asks: does it help my team? The first prototypes showed that reporting was the real value. I designed each view for that person's next decision. <strong>Agents' accuracy in client campaign knowledge rose 17%.</strong></p>
-    <p class="item"><strong>TaskGPT (AI suite for agents on live calls):</strong> I was the only designer on 11 products and 7 Chrome extensions, all live. It began as a RAG chatbot over each client's knowledge base and grew into no-code chatbot setup, an agent builder and AI observability. Much of it ran inside agents' own tools, so nobody switched windows mid-call. I designed its metrics: usage, answer quality and token cost. <strong>Call-handling time and operational costs each decreased by 20%.</strong> New client setup went from a day to minutes.</p>
+    <p class="item"><strong>EvaluateUs (AI-scored assessments):</strong> An AI scored hiring, coaching and training assessments. I pushed for the move from typed questions to an AI customer on mock calls. Three people read each result. The candidate asks: how did I do? The assessor asks: can I trust this score? The manager asks: does it help my team? The first prototypes showed that reporting was the real value. I designed each view for that person's next decision. Agents' accuracy in client campaign knowledge rose 17%.</p>
+    <p class="item"><strong>TaskGPT (AI suite for agents on live calls):</strong> I was the only designer on 11 products and 7 Chrome extensions, all live. It began as a RAG chatbot over each client's knowledge base and grew into no-code chatbot setup, an agent builder and AI observability. Much of it ran inside agents' own tools, so nobody switched windows mid-call. I designed its metrics: usage, answer quality and token cost. Call-handling time and operational costs each decreased by 20%. New client setup went from a day to minutes.</p>
     <p class="item"><strong>LevelUp (gamification):</strong> Managers set targets, challenges and rewards. Agents compete as their own 3D characters (18 fully rigged, built in Three.js) on live leaderboards. Everyone who takes part wins something. The first client signed up on demo day. It became the company standard and was showcased at AWS Summit London 2025.</p>
     <p class="item"><strong>Maestro (Google Chat assistant):</strong> It gives team leads their numbers, the cause and a next step, in plain words. Live for many clients, and TaskUs's own operational tool.</p>
-    <p class="item"><strong>AutoQA (automated call review, my last product):</strong> The first build showed insight but helped nobody act. I held it to its goal: get the agents with the most flagged calls into training and one-to-ones. I wrote a UX review and, with the SVP, director and dev manager, split the fixes into small steps to keep a three-month timeline. AI found the edge cases; my review started where the AI stopped.</p>
+    <p class="item"><strong>AutoQA (automated call review):</strong> The first build showed insight but helped nobody act. I held it to its goal: get the agents with the most flagged calls into training and one-to-ones. I wrote a UX review and, with the SVP, director and dev manager, split the fixes into small steps to keep a three-month timeline. AI found the edge cases; my review started where the AI stopped.</p>
     <p class="item"><strong>Design system and accessibility:</strong> I extended the global foundation to WCAG 2.2 AA across around 20 live products. I added a component layer for the TaskGPT admin and a theme so TaskUs could sell EvaluateUs to external clients. I also designed the systems for products such as LevelUp and EvaluateUs. As the only designer, it was the only way to scale myself.</p>
     <p class="item"><strong>AI-native workflow:</strong> I used Claude (connected to Figma), Claude Code, Cursor, Figma Make and Lovable every day. With them, I explored several directions at the same time and prototyped in code, so I found edge cases and tested ideas before each stakeholder review, not after it.</p>
   </div>
@@ -132,10 +136,10 @@ h2 {
   <div class="role">
     <div class="role-head"><div class="t">Product Designer <span class="co">· Mindefy Technologies</span><span class="tags">iOS, Android · Wellbeing</span></div><div class="d">Mar 2017 – Feb 2021</div></div>
     <div class="meta">Formerly Mind-e-fy Solutions · Product studio: fintech, payments, wellbeing and client products · Intern to sole product designer</div>
-    <p class="item"><strong>YourHour (digital wellbeing app):</strong> It helps people control their phone use through awareness and small wins, not shame. I was the sole designer from start to finish: research, prototypes, visual design, brand, design system and handover. I also designed and animated the milestone badges and a mascot made from the logo. I'd rather earn a habit than engineer a compulsion. <strong>Over a million downloads, 70,000+ reviews, 22 languages, 300+ research sessions.</strong></p>
-    <p class="item"><strong>GreenBill (fintech: paperless bills):</strong> Supermarkets print long paper bills. GreenBill sends each bill to the shopper's phone, and OCR turns paper bills into digital ones. I designed four apps on one system: shoppers keep bills and set a budget, merchants bill on web or mobile, and owners see all branch sales on one dashboard. My usability toolkit found <strong>85% of issues before development</strong>.</p>
-    <p class="item"><strong>JEGO (client project, UAE):</strong> A wellbeing and mentorship video platform for Gulf audiences. I redesigned it right-to-left first, for Arabic readers. Mentor profiles come first, so people can trust the person behind each course. <strong>Usability satisfaction increased by 25%.</strong></p>
-    <p class="item"><strong>EarlyFoods (e-commerce):</strong> Food for expecting mothers and young children. The client thought price stopped sales. My heuristic review and a survey with nearly 400 replies showed that parents needed trust first. We built a new store: sourcing and certification come first, and products are easy to filter and order. <strong>Sales increased by 33% within two months.</strong></p>
+    <p class="item"><strong>YourHour (digital wellbeing app):</strong> It helps people control their phone use through awareness and small wins, not shame. I was the sole designer from start to finish: research, prototypes, visual design, brand, design system and handover. I also designed and animated the milestone badges and a mascot made from the logo. I'd rather earn a habit than engineer a compulsion. Over a million downloads, 70,000+ reviews, 22 languages, 300+ research sessions.</p>
+    <p class="item"><strong>GreenBill (fintech: paperless bills):</strong> Supermarkets print long paper bills. GreenBill sends each bill to the shopper's phone, and OCR turns paper bills into digital ones. I designed four apps on one system: shoppers keep bills and set a budget, merchants bill on web or mobile, and owners see all branch sales on one dashboard. My usability toolkit found 85% of issues before development.</p>
+    <p class="item"><strong>JEGO (client project, UAE):</strong> A wellbeing and mentorship video platform for Gulf audiences. I redesigned it right-to-left first, for Arabic readers. Mentor profiles come first, so people can trust the person behind each course. Usability satisfaction increased by 25%.</p>
+    <p class="item"><strong>EarlyFoods (e-commerce):</strong> Food for expecting mothers and young children. The client thought price stopped sales. My heuristic review and a survey with nearly 400 replies showed that parents needed trust first. We built a new store: sourcing and certification come first, and products are easy to filter and order. Sales increased by 33% within two months.</p>
     <p class="item"><strong>Hiring and mentoring:</strong> I hired and mentored junior and mid-level designers.</p>
   </div>
 </section>
@@ -144,17 +148,18 @@ h2 {
   <h2>Selected Projects<span class="tags">Fintech · AI</span></h2>
   <p class="item"><strong><a href="https://dipeshgurav.com/case-job-desk">Job Desk</a> and <a href="https://dipeshgurav.com/case-pattern-desk">Pattern Desk</a> (AI agent tools):</strong> I designed and built both alone with Claude: a job search desk where four agents prepare and I decide, and a live market board with two research agents.</p>
   <p class="item"><strong><a href="https://dipeshgurav.com/case-repos-pay">Repos Pay</a> (fintech, for Repos Energy):</strong> Businesses that buy fuel need credit, but credit is a risk for the fuel pump owner. With Repos Pay, a business passed a digital ID check (KYC) and signed in the app, and Repos guaranteed the payment. I designed both apps, the admin portal and the brand.</p>
-  <p class="item"><strong>ZuQA (low-code API testing platform):</strong> Developers built and tested API pipelines on a node-based canvas: drag nodes, connect them and see each step pass or fail. I used progressive disclosure, so advanced functions appeared as each user's fluency grew. After the MVP, around 1,000 developers trialled it free and gave feedback. <strong>Developer onboarding time decreased by 15%.</strong></p>
+  <p class="item"><strong>ZuQA (low-code API testing platform):</strong> Developers built and tested API pipelines on a node-based canvas: drag nodes, connect them and see each step pass or fail. I used progressive disclosure, so advanced functions appeared as each user's fluency grew. After the MVP, around 1,000 developers trialled it free and gave feedback. Developer onboarding time decreased by 15%.</p>
   <p class="item"><strong>Aatmnirbhar Bharat mark:</strong> My entry to an open MyGov competition. The PM SVANidhi micro-credit scheme later took up the mark, and manufacturers use it to mark Indian-made goods.</p>
 </section>
 
 <section>
   <h2>Skills &amp; Expertise</h2>
   <div class="skills">
-    <div class="row"><div class="k">Discovery &amp; research</div><div class="v">Problem framing with PM and engineering · interviews · surveys and heatmaps · heuristic reviews · usability testing · synthesis into clear themes</div></div>
-    <div class="row"><div class="k">Data &amp; outcomes</div><div class="v">Funnel and analytics review · product instrumentation (DAU/MAU, engagement, AI quality, cost) · success metrics · conversion</div></div>
-    <div class="row"><div class="k">Interaction &amp; craft</div><div class="v">Mobile and web apps · flows, wireframes and prototypes · edge cases and error states · AI products (RAG chat, agent builders, observability, guardrails) · behavioural design and gamification · motion (Lottie) · UX writing · right-to-left and multilingual</div></div>
-    <div class="row"><div class="k">Systems &amp; accessibility</div><div class="v">Extending and scaling design systems across shipped products · WCAG 2.2 AA · brand identity and guidelines · Figma libraries · developer handover specs</div></div>
+    <div class="row"><div class="k">Discovery &amp; research</div><div class="v">Problem framing with PM and engineering · UX and user research · user interviews · surveys and heatmaps · competitor analysis · heuristic reviews · usability testing · empathy maps · user personas</div></div>
+    <div class="row"><div class="k">Planning &amp; mapping</div><div class="v">PRD writing · MoSCoW prioritisation · user journey mapping · behaviour mapping · storyboarding</div></div>
+    <div class="row"><div class="k">Data &amp; outcomes</div><div class="v">Funnel and analytics review · A/B testing · product instrumentation (DAU/MAU, engagement, AI quality, cost) · success metrics · conversion</div></div>
+    <div class="row"><div class="k">Interaction &amp; craft</div><div class="v">User experience (UX) design · UI design · visual design · mobile and web apps · flows, wireframing and prototypes · edge cases and error states · AI products (RAG chat, agent builders, observability, guardrails) · behavioural design and gamification · motion (Lottie) · UX writing · right-to-left and multilingual</div></div>
+    <div class="row"><div class="k">Systems &amp; accessibility</div><div class="v">Extending and scaling design systems across shipped products · WCAG 2.2 AA · branding and brand guidelines · iconography · Figma libraries · developer handover specs</div></div>
     <div class="row"><div class="k">AI, tools &amp; code</div><div class="v">Figma · Claude, Claude Code and Claude MCP · Cursor · Figma Make · Lovable · GitHub and Vercel · HTML/CSS · Three.js</div></div>
     <div class="row"><div class="k">Collaboration</div><div class="v">Hiring and mentoring designers · feedback in both directions · working through constraints with engineers · stakeholder reviews</div></div>
   </div>
@@ -167,7 +172,6 @@ h2 {
     <div class="row"><div class="n"><strong>Maya Academy of Advanced Cinematics (MAAC)</strong> · AD3D Edge+ Diploma: Design, Animation and VFX</div><div class="d">2012 – 2014</div></div>
     <div class="row"><div class="n"><strong>Bachelor of Commerce with Computer Science</strong> · B.Com and CS</div><div class="d">2011 – 2014</div></div>
   </div>
-  <p class="foot">Portfolio: <a href="https://dipeshgurav.com">dipeshgurav.com</a> · Behance: <a href="https://www.behance.net/dipesh_gurav">behance.net/dipesh_gurav</a> · References available on request</p>
 </section>
 
 </body>
