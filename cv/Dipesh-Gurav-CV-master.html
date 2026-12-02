@@ -8,6 +8,8 @@
   operational costs each decreased by 20%. 35,000 people a day in 14 countries is TaskUs-suite level only.
   Behance is behance.net/dipesh_gurav. No location on the role lines. Links are clickable, same text colour, no underline.
   Title is "Lead Product Designer" (24 Nov 2026), the same as the LinkedIn headline.
+  2 Dec 2026 (Dipesh): AI and his new skills prioritised: two rows under the profile (AI first, then UX), and
+  Typeform and JavaScript in Tools; the full list is in the detailed CV.
   2 Dec 2026 (Dipesh): the website's greys (ink, ink2, mute, line, white paper) in place of the warm accent and cream.
   29 Nov 2026 (Dipesh): matched to his updated copy: Repos Pay links to its case study, and the domain labels have
   no letter-spacing and 7pt before them. Job Desk and Pattern Desk keep their separate links (27 Nov).
@@ -66,7 +68,7 @@ p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 
 /* Header */
-.header { display: table; width: 100%; border-bottom: 0.6pt solid var(--rule); padding-bottom: 11pt; }
+.header { display: table; width: 100%; border-bottom: 0.6pt solid var(--rule); padding-bottom: 8pt; }
 .header .left, .header .right { display: table-cell; vertical-align: top; }
 .header .right { text-align: right; }
 .name { font-family: "DejaVu Serif", serif; font-weight: 700; font-size: 24pt; line-height: 1.1; color: var(--ink); margin: 0; }
@@ -76,12 +78,12 @@ a { color: inherit; text-decoration: none; }
 /* Sections */
 h2 {
   font-family: "CV Mono"; font-weight: 700; font-size: 7.2pt; letter-spacing: 0.046em;
-  color: var(--accent); text-transform: uppercase; margin: 15pt 0 7pt;
+  color: var(--accent); text-transform: uppercase; margin: 10pt 0 5pt;
 }
-.profile { font-size: 10pt; line-height: 1.6; color: var(--ink); }
+.profile { font-size: 10pt; line-height: 1.5; color: var(--ink); }
 
 /* Roles */
-.role { margin-top: 12pt; }
+.role { margin-top: 9pt; }
 .role:first-of-type { margin-top: 0; }
 .role-head { display: table; width: 100%; }
 .role-head .t, .role-head .d { display: table-cell; vertical-align: baseline; }
@@ -89,15 +91,20 @@ h2 {
 .role-head .t .co { color: var(--accent); }
 .role-head .d { padding-left: 10pt; text-align: right; font-family: "CV Mono"; font-size: 6.8pt; color: var(--muted); white-space: nowrap; text-transform: uppercase; }
 .tags { font-family: "CV Mono"; font-size: 6.4pt; font-weight: 400; letter-spacing: 0; color: var(--muted); text-transform: none; margin-left: 7pt; white-space: nowrap; }
-.meta { font-family: "CV Mono"; font-size: 6.4pt; line-height: 9.4pt; letter-spacing: -0.007em; color: var(--muted); text-transform: uppercase; margin: 2pt 0 7pt; }
-/* 4pt, not 5pt, since 27 Nov 2026: the two-line Design systems entry needs the room to stay on one page */
-.item { margin-bottom: 4pt; page-break-inside: avoid; }
+.meta { font-family: "CV Mono"; font-size: 6.4pt; line-height: 9.4pt; letter-spacing: -0.007em; color: var(--muted); text-transform: uppercase; margin: 2pt 0 5pt; }
+/* The page is full. 2 Dec 2026: the skills rows under the profile took the room, so the spacing is tighter
+   (was: entries 4pt apart, headings 15pt and 7pt, header 11pt, roles 12pt, meta 7pt, profile 1.6, rows 4pt) */
+.item { margin-bottom: 2.5pt; page-break-inside: avoid; }
 .item:last-child { margin-bottom: 0; }
+
+/* Skills under the profile (2 Dec 2026): AI first, at full width, in the Tools row's style */
+.kw { margin-top: 6pt; }
+.kw p { margin: 0 0 2pt; }
 
 /* Education and tools */
 .rows { display: table; width: 100%; }
 .rows .row { display: table-row; }
-.rows .n, .rows .d { display: table-cell; vertical-align: baseline; padding-bottom: 4pt; }
+.rows .n, .rows .d { display: table-cell; vertical-align: baseline; padding-bottom: 3pt; }
 .rows .d { text-align: right; font-family: "CV Mono"; font-size: 6.8pt; color: var(--muted); white-space: nowrap; width: 80pt; }
 </style>
 </head>
@@ -118,6 +125,10 @@ h2 {
 <section>
   <h2>Profile</h2>
   <p class="profile">Lead product designer with 9 years in enterprise AI, fintech and consumer apps. Often the only designer, I take products from the first research session to developer handover. I start with the decision a person must make. I prototype in code, and I build my own AI agent tools.</p>
+  <div class="kw">
+    <p><strong>AI</strong> · AI products and agent tools · Claude Code · Claude MCP · Cursor · Lovable</p>
+    <p><strong>UX</strong> · UX and user research · A/B testing · information architecture · user journey mapping · design systems from scratch with token architecture · Android, iOS and web</p>
+  </div>
 </section>
 
 <section>
@@ -156,7 +167,7 @@ h2 {
     <div class="row"><div class="n"><strong>Interaction Design Foundation</strong> · UX, UI and Interaction Design</div><div class="d">2015 – 2017</div></div>
     <div class="row"><div class="n"><strong>Maya Academy of Advanced Cinematics</strong> · Design, Animation and VFX</div><div class="d">2012 – 2014</div></div>
     <div class="row"><div class="n"><strong>Bachelor of Commerce with Computer Science</strong></div><div class="d">2011 – 2014</div></div>
-    <div class="row"><div class="n"><strong>Tools</strong> · AI · Figma · Claude Code · Claude MCP · Cursor · Lovable · HTML/CSS · GitHub</div><div class="d"></div></div>
+    <div class="row"><div class="n"><strong>Tools</strong> · Figma · Typeform · HTML/CSS · JavaScript · GitHub</div><div class="d"></div></div>
   </div>
 </section>
 
