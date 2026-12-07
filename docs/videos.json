@@ -98,5 +98,12 @@
     "h": 1460,
     "label": "Order placed animation",
     "caption": "Placing an order ends with a short animation: the Repos truck drives through the city, then a check mark confirms the order."
+  },
+  "maestro": {
+    "file": "maestro-hero",
+    "w": 1600,
+    "h": 900,
+    "label": "Maestro walkthrough",
+    "caption": "Prototype walkthrough: the morning brief arrives, then a team lead asks about schedule attainment, adherence and AHT, and Maestro answers each one."
   }
 }

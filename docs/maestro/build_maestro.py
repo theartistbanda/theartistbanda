@@ -132,11 +132,14 @@ def main():
     h1 = h1.replace('in the chat you already use', '<i>in the chat you already use</i>')
     opening = (f'<h1>{h1}</h1>\n    <p class="readtime">{READ_TIME}</p>\n'
                f'    <p class="lede statement">{tg.statement(inline(intro), "maestro")}</p>\n'
-               f'    {figure(HERO_IMAGE, eager=True)}\n'
+               # The hero video (Dipesh, 7 Dec 2026) takes the brief screen's place; the screen moves to Two flows
+               f'    {tg.case_video("maestro") if "maestro" in tg.VIDEOS else figure(HERO_IMAGE, eager=True)}\n'
                f'    {table_html(["Fact", "Detail"], [r for r in facts["rows"] if r[0] in KEEP_FACTS], "Maestro facts")}')
 
-    # Body
+    # Body. With the hero video, the brief screen sits after the Proactive paragraph of Two flows
     out, toc, ids = [], [], set()
+    moved = figure(HERO_IMAGE) if 'maestro' in tg.VIDEOS else ''
+    placed = not moved
 
     def new_id(text):
         i = IDS.get(text) or slug(re.sub(r"['’]", '', text))
@@ -164,6 +167,9 @@ def main():
                 out.append(f'<p>{inline(m.group(3))}</p>')
             elif b['t'] == 'p':
                 out.append(f'<p>{inline(b["text"])}</p>')
+                if moved and b['text'].startswith('**Proactive.**'):
+                    out.append(moved)
+                    placed = True
             elif b['t'] in ('ul', 'ol'):
                 out.append(list_html(b))
             elif b['t'] == 'table':
@@ -171,6 +177,7 @@ def main():
             else:
                 sys.exit(f'Unhandled block {b}')
 
+    assert placed, 'the brief screen did not find the Proactive paragraph'
     assert sorted(used) == sorted(SCREENS), set(SCREENS) ^ set(used)
 
     bar = ('<div class="reader-bar"><button type="button" class="toc-open" aria-expanded="false" aria-controls="toc">'
