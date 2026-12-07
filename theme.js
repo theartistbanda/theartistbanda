@@ -141,3 +141,9 @@
   }
   if (document.readyState === 'complete') start(); else window.addEventListener('load', start);
 })();
+
+/* The DG favicon draws itself once per session (favicon-draw.js, 7 Dec 2026). Loaded here because every page loads this file. */
+(function () {
+  var s = document.createElement('script'); s.src = '/favicon-draw.js'; s.defer = true;
+  document.head.appendChild(s);
+})();

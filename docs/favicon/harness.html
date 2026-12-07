@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><body style="margin:0"><canvas id="c" width="512" height="512"></canvas>
+<script>
+// Catmull-Rom points to one smooth Path2D, in 32-unit space
+function smooth(pts){const p=new Path2D();p.moveTo(...pts[0]);for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];p.bezierCurveTo(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6,p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6,p2[0],p2[1]);}return p;}
+function lengthOf(pts){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L*1.05;}
+window.frame=function(G,S,progress,size,showMask){ // progress 0..1 across all strokes in order; each letter shows only along its own strokes
+  const c=document.getElementById('c');c.width=c.height=size;const x=c.getContext('2d');const k=size/32;
+  x.fillStyle='#FFFFFF';x.fillRect(0,0,size,size);
+  const lens=S.strokes.map(lengthOf),total=lens.reduce((a,b)=>a+b,0);
+  G.forEach((d,li)=>{
+    const m=document.createElement('canvas');m.width=m.height=size;const mx=m.getContext('2d');mx.scale(k,k);
+    mx.lineCap='round';mx.lineJoin='round';mx.lineWidth=S.width;mx.strokeStyle='#000';
+    let left=progress*total;
+    S.strokes.forEach((pts,i)=>{const L=lens[i];const show=Math.max(0,Math.min(L,left));left-=L;if(show<=0||S.letter[i]!==li)return;mx.setLineDash([show,L+10]);mx.stroke(smooth(pts));});
+    mx.globalCompositeOperation='source-in';mx.fillStyle='#4A4A4A';mx.fill(new Path2D(d));
+    x.drawImage(m,0,0);
+  });
+  if(showMask){x.save();x.scale(k,k);x.globalAlpha=0.25;x.lineCap='round';x.lineJoin='round';x.lineWidth=S.width;x.strokeStyle='#e00';S.strokes.forEach(p=>x.stroke(smooth(p)));x.restore();}
+  return c.toDataURL('image/png');
+};
+window.coverage=function(G,S,size){ // glyph pixels the finished pen never reaches
+  const a=document.createElement('canvas');a.width=a.height=size;const ax=a.getContext('2d');ax.scale(size/32,size/32);ax.fillStyle='#000';G.forEach(d=>ax.fill(new Path2D(d)));
+  const b=document.createElement('canvas');b.width=b.height=size;const bx=b.getContext('2d');bx.scale(size/32,size/32);bx.lineCap='round';bx.lineJoin='round';bx.lineWidth=S.width;S.strokes.forEach(p=>bx.stroke(smooth(p)));
+  const A=ax.getImageData(0,0,size,size).data,B=bx.getImageData(0,0,size,size).data;let miss=0,total=0;const pts=[];
+  for(let i=3;i<A.length;i+=4){if(A[i]>128){total++;if(B[i]<128){miss++;if(pts.length<40)pts.push([((i-3)/4)%size,Math.floor((i-3)/4/size)]);}}}
+  return JSON.stringify({miss,total,pts});
+};
+</script>
