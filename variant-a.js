@@ -784,7 +784,7 @@ function APerson() {
     style: line
   }, "No sponsorship required")), /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("h3", {
     style: factTitle
-  }, "Experience"), ['9 years', '14 countries', '1M+ downloads shipped'].map(x => /*#__PURE__*/React.createElement("p", {
+  }, "Experience"), ['12 years', '14 countries', '1M+ downloads shipped'].map(x => /*#__PURE__*/React.createElement("p", {
     key: x,
     style: {
       ...line,
@@ -1811,7 +1811,7 @@ function ACareer() {
       lineHeight: 1.05,
       margin: 0
     }
-  }, "Nine years,", /*#__PURE__*/React.createElement("br", null), "four cities, over a million downloads")), /*#__PURE__*/React.createElement("a", {
+  }, "Twelve years,", /*#__PURE__*/React.createElement("br", null), "four cities, over a million downloads")), /*#__PURE__*/React.createElement("a", {
     href: "/dipesh-gurav-cv.pdf",
     download: true,
     "data-cursor": "hover",

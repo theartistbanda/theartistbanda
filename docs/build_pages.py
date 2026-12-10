@@ -20,7 +20,7 @@ SITE = 'https://dipeshgurav.com'
 PAGES = {
     'about': {
         'title': 'About | Dipesh Gurav, Product Designer',
-        'desc': ('Dipesh Gurav, product designer in Nottingham, UK: nine years in numbers, six beliefs behind '
+        'desc': ('Dipesh Gurav, product designer in Nottingham, UK: 12 years in numbers, six beliefs behind '
                  'every design call, the person behind the work, and how to reach him.'),
         'schema': 'AboutPage',
         'name': 'About Dipesh Gurav',
@@ -73,7 +73,7 @@ def noscript_about(P):
 
 
 def noscript_career(P):
-    out = ['<h1>Nine years, four cities, over a million downloads</h1>',
+    out = ['<h1>Twelve years, four cities, over a million downloads</h1>',
            '<p><a href="/dipesh-gurav-cv.pdf">Download the PDF CV</a></p>']
     for c in P['career']:
         dates = f' ({c["from"]} to {c["to"]})' if c.get('from') else ''

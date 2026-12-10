@@ -506,7 +506,7 @@ function APerson() {
         </div>
         <div>
           <h3 style={factTitle}>Experience</h3>
-          {['9 years', '14 countries', '1M+ downloads shipped'].map((x) => <p key={x} style={{ ...line, color: A.ink }}>{x}</p>)}
+          {['12 years', '14 countries', '1M+ downloads shipped'].map((x) => <p key={x} style={{ ...line, color: A.ink }}>{x}</p>)}
         </div>
         <div>
           <h3 style={factTitle}>Notable</h3>
@@ -1098,7 +1098,7 @@ function ACareer() {
             {bp.isDesktop && <div style={{ marginBottom: 8 }} />}
             <div style={{ ...aStyles.mono, color: A.accent, marginBottom: 16 }}>Curriculum vitae</div>
             <Heading style={{ fontSize: bp.isMobile ? 28 : 44, fontWeight: 500, letterSpacing: '-0.02em', lineHeight: 1.05, margin: 0 }}>
-              Nine years,<br />four cities, over a million downloads
+              Twelve years,<br />four cities, over a million downloads
             </Heading>
           </div>
           <a href="/dipesh-gurav-cv.pdf" download data-cursor="hover" className="cta cta-outline" style={{

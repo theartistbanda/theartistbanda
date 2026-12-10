@@ -59,7 +59,7 @@ const PORTFOLIO = {
   name: 'Dipesh Gurav',
   role: 'Product Designer',
   location: 'Nottingham, UK',
-  years: 9,
+  years: 12,
   tagline: 'Designing for the humans behind the pixels',
   // The homepage hero, two lines, no full stops (rule 21). Dipesh, 23 Nov 2026.
   hello: [
@@ -76,7 +76,7 @@ const PORTFOLIO = {
     'I entered an open MyGov competition to design a mark for the Aatmnirbhar Bharat campaign: the Indian tricolour and Ashok Chakra fused with a golden bird, a reference to the country once being called sone ki chidiya. The competition was never formally decided. The mark was taken up by the PM SVANidhi scheme and used by manufacturers marking Indian-made goods, without credit.',
   // The full About text, at the bottom of /about. *Asterisks* mark italics.
   bio: [
-    'I have spent nine years in product design, and I love what I do: solving problems in human-computer interaction. I grew up watching technology promise to make life easier, then complicate it. Forms that run too long, menus that hide the one thing you need, apps that help and frustrate in equal measure. Closing that gap is the work I thrive on.',
+    'I have spent twelve years in design, and I love what I do: solving problems in human-computer interaction. I grew up watching technology promise to make life easier, then complicate it. Forms that run too long, menus that hide the one thing you need, apps that help and frustrate in equal measure. Closing that gap is the work I thrive on.',
     'For most of my career I have been an individual contributor on projects with no clear brief. There was always an idea, a problem or a gap, and how and where to start was mine to decide. I preferred it that way.',
     'Screens are just a medium. How a product feels comes from the person\'s experience, and the screen comes later. Understanding people and their behaviour comes first, whether I am designing an AI tool for operators on live calls, a wellbeing app, or a logo that ended up on Indian-made goods across the country.',
     'The work has taken me to a billion-person market in India, to Gulf users who read right to left, and to enterprise teams in 14 countries. YourHour, a wellbeing app I designed, ships in 22 languages and has passed a million downloads. Every one of those audiences taught me that "intuitive" carries a quiet question, *intuitive for whom*. Knowing beats assuming, so the answer comes from sitting alongside users, not from a report.',

@@ -1,35 +1,29 @@
 <!DOCTYPE html>
 <!--
-  Dipesh Gurav master CV, 24 Nov 2026. One-page version: clean, classic, only the must.
-  Modelled on the structure of Atul Khola's one-page resume: one-line title, a short profile,
-  each role as a few short lines with a bold lead-in, no bullets, numbers in plain text.
-  The detailed two-page version is kept in the project as claude/Dipesh-Gurav-CV-detailed.html (source for tailored CVs).
-  Facts: 9 years (from Mar 2017). TaskGPT: 11 products and 7 Chrome extensions, all live; call-handling time and
+  Dipesh Gurav master CV (one page), 4 Dec 2026. Rebuilt from the live PDF (skills block under the profile, DAVV in education).
+  10 Dec 2026: experience figure changed from 9 to 12 years (counted from Sep 2014, Pixel Tribe). The full history
+  (Pixel Tribe, first Mindefy role from 2015, How It Feels, The Artist Banda 2020 to 2021) is on LinkedIn only;
+  this CV keeps its roles. See claude/linkedin-full-history-10dec.md.
+  10 Dec 2026 (in the repo): the website greys kept (Dipesh, 2 Dec: never the rust accent or cream paper), and Job Desk and
+  Pattern Desk keep their own links (Dipesh, 27 Nov). Spacing tightened to keep one page (headings 9pt and 4pt,
+  roles 9pt, role heads and overviews 4pt, entries 2.5pt).
+  4 Dec 2026: enterprise wording made visible (feedback: admin workflows, integrations, stakeholder alignment, outcomes):
+  TaskGPT names the client admin with permission levels and day-to-minutes setup; the AI skills line adds "AI monitoring"; EvaluateUs names
+  the assessor check of AI scores; Maestro names Power BI and client demos. Cut to stay on one page: Maestro's
+  "TaskUs's own operational tool", EvaluateUs's "typed questions" phrase, EarlyFoods shortened to one line.
+  The full enterprise version is claude/Dipesh-Gurav-CV-synthesia.html.
+  Never claim audit logs, SSO/SCIM or enterprise licence admin: not in the record. Billing is real: premium models and
+  subscriptions for YourHour, GreenBill, EarlyFoods, JEGO; GreenBill POS billing plus a consumer fintech app (source of truth). TaskGPT permission levels are real
+  (super admins = Digital IT team, managers and sales, campaign managers, teammates; one system, an instance per client).
+  Facts: 12 years (from Sep 2014). TaskGPT: 11 products and 7 Chrome extensions, all live; call-handling time and
   operational costs each decreased by 20%. 35,000 people a day in 14 countries is TaskUs-suite level only.
-  Behance is behance.net/dipesh_gurav. No location on the role lines. Links are clickable, same text colour, no underline.
-  Title is "Lead Product Designer" (24 Nov 2026), the same as the LinkedIn headline.
-  2 Dec 2026 (Dipesh): AI and his new skills prioritised: rows under the profile, AI, UX, then Tools (moved up
-  from Education, with Typeform and JavaScript); the full list is in the detailed CV. B.Com and CS is from DAVV,
-  written as he gives it.
-  2 Dec 2026 (Dipesh): the website's greys (ink, ink2, mute, line, white paper) in place of the warm accent and cream.
-  29 Nov 2026 (Dipesh): matched to his updated copy: Repos Pay links to its case study, and the domain labels have
-  no letter-spacing and 7pt before them. Job Desk and Pattern Desk keep their separate links (27 Nov).
-  27 Nov 2026 (Dipesh): no domains in the title; each position carries its own (TaskUs: Enterprise SaaS, AI, B2B;
-  Mindefy: iOS, Android, Wellbeing, as "Mobile" did not fit before the dates; Selected Projects: Fintech, AI). Design systems for products such as
-  LevelUp and EvaluateUs. Tools: AI, Claude MCP and Lovable added, v0 removed, Git is now GitHub.
-  26 Nov 2026: matched to the new case studies. Maestro added (standalone, not part of TaskGPT, no numbers).
-  EvaluateUs 17% = agents' accuracy in client campaign knowledge. LevelUp: first client signed up on demo day.
-  Job Desk and Pattern Desk (each linked to its own case study since 27 Nov 2026) replace Job App Assistant in Selected Projects ("designed and built with Claude",
-  never "built by AI", never "auto-apply", no Pattern Desk returns or hit rates).
-  Never: PCAF, "time to concept 60%", "20% faster", LevelUp "40%", The Artist Banda as a role.
-  Lives in the site repo at cv/Dipesh-Gurav-CV-master.html (kept off the public site by .vercelignore) since 27 Nov 2026.
-  Make the site's download, from the repo root: weasyprint cv/Dipesh-Gurav-CV-master.html dipesh-gurav-cv.pdf
-  (WeasyPrint 70.0 from Homebrew, and the DejaVu fonts: brew install weasyprint; brew install --cask font-dejavu).
-  The page is full since 27 Nov 2026: check it is still one page after every change.
-  Needs fonts/CV-Mono.ttf and fonts/CV-Mono-Bold.ttf next to this file (cv/fonts/). Rebuild them if lost with
-  docs/cv/make_cv_mono.py (fontTools), which follows this recipe:
-  CV-Mono = DejaVuSansMono.ttf with 205 units added to every glyph advance (family "CV Mono", Regular);
-  CV-Mono-Bold = DejaVuSansMono-Bold.ttf with 307 units added (family "CV Mono", Bold).
+  Never: PCAF, "time to concept 60%", "20% faster", LevelUp "40%", The Artist Banda as a role on the CV.
+  4 Dec structure and style: each role opens with a short overview (TaskUs: founding and only designer, 35,000 a day,
+  SSO with PingID, EPMS-synced permissions, a dashboard per product, one design system at WCAG 2.2 AA across about 20
+  products; Mindefy: studio, intern to sole designer, hiring, premium models and subscriptions). No grey meta lines;
+  domain tags at role title size. The Design systems item moved into the TaskUs overview.
+  Render: weasyprint Dipesh-Gurav-CV-master.html Dipesh-Gurav-CV.pdf (needs fonts/CV-Mono.ttf and fonts/CV-Mono-Bold.ttf:
+  DejaVuSansMono with +205 units per advance, DejaVuSansMono-Bold with +307, family "CV Mono").
 -->
 <html lang="en-GB">
 <head>
@@ -53,60 +47,43 @@
 }
 
 @page { size: A4; margin: 17mm 19mm 15mm 19mm; background: var(--paper); }
-
 * { box-sizing: border-box; }
 html { background: var(--paper); }
-body {
-  margin: 0;
-  font-family: "DejaVu Sans", sans-serif;
-  font-size: 9.5pt;
-  line-height: 1.55;
-  color: var(--body);
-  background: var(--paper);
-}
-strong { color: var(--ink); font-weight: 700; }
-p { margin: 0; }
-a { color: inherit; text-decoration: none; }
+body { margin:0; font-family:"DejaVu Sans", sans-serif; font-size:9.5pt; line-height:1.55; color:var(--body); background:var(--paper); }
+strong { color:var(--ink); font-weight:700; }
+p { margin:0; }
+a { color:inherit; text-decoration:none; }
 
-/* Header */
-.header { display: table; width: 100%; border-bottom: 0.6pt solid var(--rule); padding-bottom: 8pt; }
-.header .left, .header .right { display: table-cell; vertical-align: top; }
-.header .right { text-align: right; }
-.name { font-family: "DejaVu Serif", serif; font-weight: 700; font-size: 24pt; line-height: 1.1; color: var(--ink); margin: 0; }
-.title { font-family: "CV Mono"; font-size: 7pt; letter-spacing: 0.045em; color: var(--accent); text-transform: uppercase; margin-top: 5pt; }
-.contact { font-family: "CV Mono"; font-size: 6.8pt; line-height: 12pt; letter-spacing: -0.028em; color: var(--contact); padding-top: 2pt; }
+.header { display:table; width:100%; border-bottom:0.6pt solid var(--rule); padding-bottom:8pt; }
+.header .left, .header .right { display:table-cell; vertical-align:top; }
+.header .right { text-align:right; }
+.name { font-family:"DejaVu Serif", serif; font-weight:700; font-size:24pt; line-height:1.1; color:var(--ink); margin:0; }
+.title { font-family:"CV Mono"; font-size:7pt; letter-spacing:0.045em; color:var(--ink); text-transform:uppercase; margin-top:5pt; }
+.contact { font-family:"CV Mono"; font-size:6.8pt; line-height:12pt; letter-spacing:-0.028em; color:var(--contact); padding-top:2pt; }
 
-/* Sections */
-h2 {
-  font-family: "CV Mono"; font-weight: 700; font-size: 7.2pt; letter-spacing: 0.046em;
-  color: var(--accent); text-transform: uppercase; margin: 10pt 0 5pt;
-}
-.profile { font-size: 10pt; line-height: 1.5; color: var(--ink); }
+h2 { font-family:"CV Mono"; font-weight:700; font-size:7.2pt; letter-spacing:0.046em; color:var(--ink); text-transform:uppercase; margin:9pt 0 4pt; }
+.profile { font-size:10pt; line-height:1.5; color:var(--ink); }
+.skill { margin-top:2.1pt; }
+.profile + .skill { margin-top:6pt; }
 
-/* Roles */
-.role { margin-top: 9pt; }
-.role:first-of-type { margin-top: 0; }
-.role-head { display: table; width: 100%; }
-.role-head .t, .role-head .d { display: table-cell; vertical-align: baseline; }
-.role-head .t { font-size: 10.6pt; font-weight: 700; color: var(--ink); }
-.role-head .t .co { color: var(--accent); }
-.role-head .d { padding-left: 10pt; text-align: right; font-family: "CV Mono"; font-size: 6.8pt; color: var(--muted); white-space: nowrap; text-transform: uppercase; }
-.tags { font-family: "CV Mono"; font-size: 6.4pt; font-weight: 400; letter-spacing: 0; color: var(--muted); text-transform: none; margin-left: 7pt; white-space: nowrap; }
-.meta { font-family: "CV Mono"; font-size: 6.4pt; line-height: 9.4pt; letter-spacing: -0.007em; color: var(--muted); text-transform: uppercase; margin: 2pt 0 5pt; }
-/* The page is full. 2 Dec 2026: the skills rows under the profile took the room, so the spacing is tighter
-   (was: entries 4pt apart, headings 15pt and 7pt, header 11pt, roles 12pt, meta 7pt, profile 1.6, rows 4pt) */
-.item { margin-bottom: 2.5pt; page-break-inside: avoid; }
-.item:last-child { margin-bottom: 0; }
+.role { margin-top:9pt; }
+.role:first-of-type { margin-top:0; }
+.role-head { display:table; width:100%; margin-bottom:4pt; }
+.overview { margin:0 0 4pt; }
+.role-head .t, .role-head .d { display:table-cell; vertical-align:baseline; }
+.role-head .t { font-size:10.6pt; font-weight:700; color:var(--ink); }
+.role-head .t .co { color:var(--ink); }
+.role-head .t .tag { font-family:"DejaVu Sans", sans-serif; font-weight:400; font-size:10.6pt; letter-spacing:0; color:var(--muted); margin-left:7pt; }
+h2 .tag { font-family:"CV Mono"; font-weight:400; font-size:6.4pt; letter-spacing:0; color:var(--muted); text-transform:none; margin-left:7pt; }
+.role-head .d { text-align:right; font-family:"CV Mono"; font-size:6.8pt; color:var(--muted); white-space:nowrap; text-transform:uppercase; }
+.meta { font-family:"CV Mono"; font-size:6.4pt; line-height:9.4pt; letter-spacing:-0.007em; color:var(--muted); text-transform:uppercase; margin:2pt 0 5pt; }
+.item { margin-bottom:2.5pt; page-break-inside:avoid; }
+.item:last-child { margin-bottom:0; }
 
-/* Skills under the profile (2 Dec 2026): AI first, at full width, in the Tools row's style */
-.kw { margin-top: 6pt; }
-.kw p { margin: 0 0 2pt; }
-
-/* Education and tools */
-.rows { display: table; width: 100%; }
-.rows .row { display: table-row; }
-.rows .n, .rows .d { display: table-cell; vertical-align: baseline; padding-bottom: 3pt; }
-.rows .d { text-align: right; font-family: "CV Mono"; font-size: 6.8pt; color: var(--muted); white-space: nowrap; width: 80pt; }
+.rows { display:table; width:100%; }
+.rows .row { display:table-row; }
+.rows .n, .rows .d { display:table-cell; vertical-align:baseline; padding-bottom:3pt; }
+.rows .d { text-align:right; font-family:"CV Mono"; font-size:6.8pt; color:var(--muted); white-space:nowrap; width:80pt; }
 </style>
 </head>
 <body>
@@ -125,42 +102,39 @@ h2 {
 
 <section>
   <h2>Profile</h2>
-  <p class="profile">Lead product designer with 9 years in enterprise AI, fintech and consumer apps. Often the only designer, I take products from the first research session to developer handover. I start with the decision a person must make. I prototype in code, and I build my own AI agent tools.</p>
-  <div class="kw">
-    <p><strong>AI</strong> · AI products and agent tools · Claude Code · Claude MCP · Cursor · Lovable</p>
-    <p><strong>UX</strong> · UX and user research · A/B testing · information architecture · user journey mapping · design systems from scratch with token architecture · Android, iOS and web</p>
-    <p><strong>Tools</strong> · Figma · Typeform · HTML/CSS · JavaScript · GitHub</p>
-  </div>
+  <p class="profile">Lead product designer with 12 years of experience across enterprise AI, fintech and consumer apps. I start with the decision a person must make, prototype in code and build my own AI agent tools.</p>
+  <p class="skill"><strong>AI</strong> · AI products, agent tools and AI monitoring · Claude Code · Claude MCP · Cursor · Lovable</p>
+  <p class="skill"><strong>UX</strong> · UX and user research · A/B testing · information architecture · user journey mapping · design systems from scratch with token architecture · Android, iOS and web</p>
+  <p class="skill"><strong>Tools</strong> · Figma · Typeform · HTML/CSS · JavaScript · GitHub</p>
 </section>
 
 <section>
   <h2>Experience</h2>
 
   <div class="role">
-    <div class="role-head"><div class="t">Lead Product Designer <span class="co">· TaskUs</span><span class="tags">Enterprise SaaS · AI · B2B</span></div><div class="d">Apr 2021 – Jul 2026</div></div>
-    <div class="meta">Founding and only designer, Digital IT · Multi-tenant products for around 35,000 people a day in 14 countries</div>
-    <p class="item"><strong>TaskGPT.</strong> An enterprise AI suite for agents on live customer calls: 11 products and 7 Chrome extensions, all live. Call-handling time and operational costs each decreased by 20%.</p>
-    <p class="item"><strong>EvaluateUs.</strong> AI assessments for hiring, coaching and training. I pushed for the move from typed questions to an AI customer on mock calls. Agents' accuracy in client campaign knowledge rose 17%.</p>
+    <div class="role-head"><div class="t">Lead Product Designer <span class="co">· TaskUs</span><span class="tag">Enterprise SaaS · AI · B2B</span></div><div class="d">Apr 2021 – Jul 2026</div></div>
+    <p class="overview">I was the founding and only designer in Digital IT, building multi-tenant products for around 35,000 people a day in 14 countries. Every product (around 20 live) had SSO with PingID, synced permissions, its own dashboard and one design system at WCAG 2.2 AA.</p>
+    <p class="item"><strong>TaskGPT.</strong> An enterprise AI suite for agents on live calls: 11 products and 7 Chrome extensions, all live. I designed the client admin (permission levels, users, AI model, knowledge base), and client setup went from a day to minutes. Call-handling time and operational costs each decreased by 20%.</p>
+    <p class="item"><strong>EvaluateUs.</strong> AI-scored assessments for hiring, coaching and training, checked by assessors. I pushed for an AI customer on mock calls. Agents' accuracy in client campaign knowledge rose 17%.</p>
     <p class="item"><strong>LevelUp.</strong> A game that runs on business logic: KPI challenges, animated 3D characters and live leaderboards. The first client signed up on demo day, and it was shown at AWS Summit London 2025.</p>
-    <p class="item"><strong>Maestro.</strong> A Google Chat assistant that gives team leads their numbers, the cause and a next step, in plain words. Live for many clients, and TaskUs's own operational tool.</p>
-    <p class="item"><strong>Design systems.</strong> One system, scaled to WCAG 2.2 AA across around 20 live products. I also designed the systems for products such as LevelUp and EvaluateUs.</p>
+    <p class="item"><strong>Maestro.</strong> A Google Chat assistant that turned Power BI reports into next steps for team leads. I took it from proof of concept to product in client demos with VPs and directors.</p>
   </div>
 
   <div class="role">
-    <div class="role-head"><div class="t">Product Designer <span class="co">· Mindefy Technologies</span><span class="tags">iOS, Android · Wellbeing</span></div><div class="d">Mar 2017 – Feb 2021</div></div>
-    <div class="meta">Formerly Mind-e-fy Solutions · Intern to sole product designer · Hired and mentored designers</div>
+    <div class="role-head"><div class="t">Product Designer <span class="co">· Mindefy Technologies</span><span class="tag">iOS, Android · Wellbeing</span></div><div class="d">Mar 2017 – Feb 2021</div></div>
+    <p class="overview">Intern to sole designer. I took products from scratch to live, revamped others for better reach and engagement, hired designers, and defined premium models and subscriptions.</p>
     <p class="item"><strong>YourHour.</strong> A digital wellbeing app that helps people control their phone use through small wins, not shame. Sole designer, end to end. Over a million downloads, 22 languages, 70,000+ reviews.</p>
     <p class="item"><strong>GreenBill.</strong> Paperless supermarket bills on four apps. My tests found 85% of issues before build.</p>
     <p class="item"><strong>JEGO.</strong> Mentorship videos for the Gulf, designed right-to-left first. Usability satisfaction rose 25%.</p>
-    <p class="item"><strong>EarlyFoods.</strong> A trust-first online store for a food brand for expecting mothers and young children. Sales increased by 33% within two months.</p>
+    <p class="item"><strong>EarlyFoods.</strong> A trust-first store for a mother and child food brand. Sales rose 33% within two months.</p>
   </div>
 </section>
 
 <section>
-  <h2>Selected Projects<span class="tags">Fintech · AI</span></h2>
+  <h2>Selected Projects<span class="tag">Fintech · AI</span></h2>
   <p class="item"><strong><a href="https://dipeshgurav.com/case-job-desk">Job Desk</a> and <a href="https://dipeshgurav.com/case-pattern-desk">Pattern Desk</a>.</strong> AI agent tools I designed and built alone with Claude: a job search desk where four agents prepare and I decide, and a live market board with two research agents.</p>
   <p class="item"><a href="https://dipeshgurav.com/case-repos-pay"><strong>Repos Pay.</strong></a> Fuel on credit for businesses, with a digital ID check (KYC) and a payment that Repos guaranteed. I designed both apps, the admin portal and the brand.</p>
-  <p class="item"><strong>Aatmnirbhar Bharat mark.</strong> My entry to an open MyGov competition. The PM SVANidhi scheme later took up the mark, and manufacturers use it on Indian-made goods.</p>
+  <p class="item"><strong>Aatmnirbhar Bharat mark.</strong> My MyGov entry, later taken up by the PM SVANidhi scheme.</p>
 </section>
 
 <section>
