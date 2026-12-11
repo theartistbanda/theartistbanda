@@ -58,7 +58,7 @@ function fmt(n, opts = {}) {
 const PORTFOLIO = {
   name: 'Dipesh Gurav',
   role: 'Product Designer',
-  location: 'Nottingham, UK',
+  location: 'London, UK',
   years: 12,
   tagline: 'Designing for the humans behind the pixels',
   // The homepage hero, two lines, no full stops (rule 21). Dipesh, 23 Nov 2026.

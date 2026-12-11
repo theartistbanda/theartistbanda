@@ -20,7 +20,7 @@ SITE = 'https://dipeshgurav.com'
 PAGES = {
     'about': {
         'title': 'About | Dipesh Gurav, Product Designer',
-        'desc': ('Dipesh Gurav, product designer in Nottingham, UK: 12 years in numbers, six beliefs behind '
+        'desc': ('Dipesh Gurav, product designer in London, UK: 12 years in numbers, six beliefs behind '
                  'every design call, the person behind the work, and how to reach him.'),
         'schema': 'AboutPage',
         'name': 'About Dipesh Gurav',
