@@ -275,7 +275,7 @@ THEME_TOGGLE = '''<button type="button" class="theme-toggle" data-theme-toggle>
       </button>'''
 
 
-def page(path, title, desc, og_img, label, body, *, part_of=False, progress=False, skip='#main', extra_before_main=''):
+def page(path, title, desc, og_img, label, body, *, part_of=False, progress=False, skip='#main', extra_before_main='', head_extra=''):
     video_js = '\n<script src="/case-video.js" defer></script>' if 'class="shot case-video' in body else ''
     assert len(desc) <= 160, f'{path}: description is {len(desc)} characters'
     for s in (title, desc):
@@ -308,7 +308,7 @@ def page(path, title, desc, og_img, label, body, *, part_of=False, progress=Fals
 <meta name="twitter:title" content="{attr(title)}">
 <meta name="twitter:description" content="{attr(desc)}">
 <meta name="twitter:image" content="{SITE}{og_img}">
-<link rel="canonical" href="{url}">
+<link rel="canonical" href="{url}">{head_extra}
 <script type="application/ld+json">
 {json.dumps(ld, indent=2, ensure_ascii=False)}
 </script>
@@ -668,7 +668,7 @@ def full_page(title, out, toc):
     <!-- No link back to the overview page above the title (Dipesh, 25 Nov 2026) -->
     <h1>{h1}</h1>
     <p class="readtime">About 35 minutes to read</p>
-    <div class="doc-cover">{shot(DASH_CROP, True)}</div>
+    <div class="doc-cover">{case_video("full") if "full" in VIDEOS else shot(DASH_CROP, True)}</div>
     {"".join(out)}
     <!-- The end of the read goes to the contact form (Dipesh, 24 Nov 2026; it went back to the hub) -->
     <div class="doc-end"><a class="btn btn-primary wipe" href="/about#contact">Get in touch <span aria-hidden="true">→</span></a></div>
@@ -680,7 +680,10 @@ def full_page(title, out, toc):
             'from research to developer handover. By Dipesh Gurav.')
     return page('/case-taskgpt-full', 'TaskGPT · Full Case Study | Dipesh Gurav', desc,
                 '/assets/taskgpt-hub-og.jpg', 'TaskGPT · Full case study', body,
-                part_of=True, progress=True, skip='#content', extra_before_main=bar)
+                part_of=True, progress=True, skip='#content', extra_before_main=bar,
+                # The hero video's poster is the first thing on the page, so it loads first (17 Dec 2026)
+                head_extra=('\n<link rel="preload" as="image" href="/assets/taskgpt-hero-poster.webp" '
+                            'type="image/webp" fetchpriority="high">' if 'full' in VIDEOS else ''))
 
 
 # ─── Hub ─────────────────────────────────────────────────────────────────────

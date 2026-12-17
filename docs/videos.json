@@ -16,6 +16,13 @@
     "label": "EvaluateUs walkthrough",
     "caption": "Prototype walkthrough: sign in, then create an assessment in four steps: basic information, script, configure and scoping."
   },
+  "full": {
+    "file": "taskgpt-hero",
+    "w": 1600,
+    "h": 1000,
+    "label": "TaskGPT AI observability and Dashboard",
+    "caption": "TaskGPT AI observability and Dashboard"
+  },
   "assistai": {
     "file": "taskgpt-assistai-hero",
     "w": 1600,
