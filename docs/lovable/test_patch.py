@@ -166,5 +166,19 @@ class ContactAnchorTest(unittest.TestCase):
             self.assertIn(("contact anchor", patch.patch_contact_anchor), patch.EXTRA_STEPS)
 
 
+class LabelInNameTest(unittest.TestCase):
+    def test_button_names_start_with_visible_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Path(tmp) / "w"
+            shutil.copytree(Path(__file__).resolve().parent / "app/src", w / "src")
+            patch.patch_label_in_name(w)
+            patch.patch_label_in_name(w)
+            cs = (w / "src/components/CaseStudy.tsx").read_text()
+            self.assertEqual(cs.count('aria-label={`View full size: ${item.caption || item.alt}`}'), 1)
+            self.assertEqual(cs.count('aria-label={`Watch the walkthrough: ${name}`}'), 1)
+            self.assertNotIn("Expand image:", cs)
+            self.assertIn(("label in name", patch.patch_label_in_name), patch.EXTRA_STEPS)
+
+
 if __name__ == "__main__":
     unittest.main()

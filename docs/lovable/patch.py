@@ -240,6 +240,20 @@ def patch_contact_anchor(work: Path) -> None:
         "src/components/Vista.tsx"))
 
 
+# Label in name (WCAG 2.5.3) -------------------------------------------------
+
+def patch_label_in_name(work: Path) -> None:
+    """Image and video buttons: the spoken name starts with the words shown on the button."""
+    rel = "src/components/CaseStudy.tsx"
+
+    def fix(t: str) -> str:
+        t = replace_once(t, 'aria-label={`Expand image: ${item.caption || item.alt}`}',
+                         'aria-label={`View full size: ${item.caption || item.alt}`}', rel)
+        return replace_once(t, 'aria-label={`Play ${name} walkthrough`}',
+                            'aria-label={`Watch the walkthrough: ${name}`}', rel)
+    _edit(work / rel, fix)
+
+
 # Build output ---------------------------------------------------------------
 
 def patch_vite_config(work: Path) -> None:
@@ -255,6 +269,7 @@ EXTRA_STEPS: list = [
     ("taskgpt product links", patch_taskgpt_links),
     ("motion pause", patch_motion_toggle),
     ("contact anchor", patch_contact_anchor),
+    ("label in name", patch_label_in_name),
 ]
 
 
