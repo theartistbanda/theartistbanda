@@ -200,6 +200,10 @@ class ParkedTest(unittest.TestCase):
             for slug in ["job-desk", "pattern-desk", "job-app-assistant"]:
                 self.assertFalse((w / f"src/routes/case-{slug}.tsx").exists(), slug)
                 self.assertFalse((w / f"src/lib/case-{slug}.ts").exists(), slug)
+            port = (w / "src/lib/portfolio.ts").read_text()
+            for slug in ["job-desk", "pattern-desk", "job-app-assistant"]:
+                self.assertNotIn(f'"href": "/case-{slug}"', port, slug)
+            self.assertIn('"href": "/case-repos-pay"', port)
             # the router plugin regenerates the route tree without them
             self.assertFalse((w / "src/routeTree.gen.ts").exists())
 

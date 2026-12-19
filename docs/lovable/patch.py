@@ -272,6 +272,19 @@ def patch_parked(work: Path) -> None:
         (work / f"src/routes/case-{slug}.tsx").unlink(missing_ok=True)
         (work / f"src/lib/case-{slug}.ts").unlink(missing_ok=True)
     (work / "src/routeTree.gen.ts").unlink(missing_ok=True)
+    # Their cards leave the homepage data too, so their names and pictures are not shipped.
+    rel = "src/lib/portfolio.ts"
+
+    def drop_cards(t: str) -> str:
+        for slug in PARKED_SLUGS:
+            card = r'\{\s*"name": "[^"]*",\s*"description": "[^"]*",\s*"image": "[^"]*",\s*"href": "/case-' + re.escape(slug) + r'"\s*\}'
+            t, n = re.subn(card + r',\s*', "", t, count=1)
+            if not n:
+                t, n = re.subn(r',\s*' + card + r'(?=\s*\])', "", t, count=1)
+            if not n and f'"href": "/case-{slug}"' in t:
+                raise PatchError(f"{rel}: card for /case-{slug} not in the expected shape")
+        return t
+    _edit(work / rel, drop_cards)
     imp = 'import { PARKED } from "@/lib/parked";\n'
     for rel, old, new in [
         ("src/components/CaseStudy.tsx",
