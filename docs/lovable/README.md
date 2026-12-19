@@ -1,10 +1,13 @@
 # The Lovable pages
 
-`/`, `/about` and the 12 case studies are built from Dipesh's Lovable project
+`/`, `/about` and 9 case studies are built from Dipesh's Lovable project
 ("Dipesh Gurav Portfolio"). This folder is off the public site (`.vercelignore`: `docs`).
 
 - `app/`: the Lovable download, as downloaded. Never edit it by hand.
-- `patch.py`: our changes, reapplied on every build (paths, text fixes, SEO, TaskGPT links, motion pause).
+- `patch.py`: our changes, reapplied on every build: paths, text fixes, TaskGPT product links, motion
+  pause, contact anchor, button names, parked pages, self-hosted fonts, literal case titles.
+- `prerender.py`: saves each route as HTML and adds today's SEO tags (`seo.json`) and Vercel Analytics.
+- `check_output.py`: checks every page before it is copied in.
 - `build.sh`: builds the pages and copies them into the repo root.
 
 ## After changing the design in Lovable
@@ -14,3 +17,19 @@
 3. `python3 -I docs/lovable/fetch_assets.py --check`. If it lists new paintings, fetch them from the
    Lovable preview (signed in) into `assets/lovable/` with their original file names.
 4. `bash docs/lovable/build.sh`. It stops if a patch no longer fits or a check fails.
+
+## Parked case studies
+
+Job Desk, Pattern Desk and Job App Assistant are parked (Dipesh, 19 Dec 2026): not built, not
+linked, out of the sitemap and llms.txt, and their addresses redirect home (302). To bring one back,
+remove it from `patches/parked.ts`, `PARKED_SLUGS` in `patch.py`, `PARKED` in `prerender.py`,
+`PARKED_HREFS` in `check_output.py`, its redirect in `vercel.json`, then rebuild and add it back to
+the sitemap and llms.txt.
+
+## Fonts
+
+The four Lovable fonts are self-hosted in `assets/lovable/fonts/` (SIL Open Font License), with
+their `@font-face` rules in `patches/fonts.css`. If Lovable adds a font, fetch it the same way:
+Google's css2 stylesheet with a current Chrome user agent, every woff2 it lists.
+
+Checks and speed results: `verify.md`.

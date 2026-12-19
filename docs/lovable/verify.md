@@ -1,0 +1,60 @@
+# Verification of the Lovable pages (19 Dec 2026)
+
+Branch `lovable-revamp`, checked locally before any push. Live site = `main` at dipeshgurav.com.
+
+## What ships
+
+- 11 pages built from Lovable: `/`, `/about` and 9 case studies (Maestro, EvaluateUs, LevelUp,
+  TaskGPT, YourHour, JEGO, EarlyFoods, Repos Pay, Aatmnirbhar).
+- Parked (Dipesh, 19 Dec 2026): Job Desk, Pattern Desk, Job App Assistant. Not built, not linked
+  from any page, not in the sitemap or llms.txt. `/case-job-desk`, `/case-pattern-desk`,
+  `/case-job-app-assistant` and `/build-log` redirect to `/` (302, so it can be undone).
+- The 16 TaskGPT product pages are unchanged and linked 17 times from the TaskGPT case study.
+
+## Match with Lovable
+
+Page heights at 1440px against the Lovable preview: 11 of 13 pages identical. The two
+differences are intended: TaskGPT is ~765px taller (the 17 product links) and LevelUp 30px
+shorter (one line, from the punctuation fixes). Same heading count on every page. Lovable's
+preview went to sleep before the homepage, About and smaller widths could be measured there; the
+local pages are built from the same code.
+
+## Checks run
+
+| Check | Result |
+|---|---|
+| axe-core 4, WCAG 2.2 AA tags, 11 pages at 1440 and 390 | clean |
+| Script errors on load, 11 pages | none |
+| Broken images, sideways scroll (1440, 1024, 390) | none |
+| Fonts loaded | Caveat, Courier Prime, Reenie Beanie on every page, as on Lovable |
+| Safari engine (WebKit) vs Chrome, 11 pages at 1440 and 390 | heights within 0 to 32px, same fonts, no errors |
+| Client-side navigation from the homepage to all 9 case studies | no reloads, no 404 |
+| "Next case study" chain | Maestro, EvaluateUs, LevelUp, TaskGPT, YourHour, JEGO, EarlyFoods, Repos Pay, Aatmnirbhar, back to Maestro |
+| Motion button | pauses every animation; stays off after reload |
+| Reduced motion | nothing animates |
+| `/about#contact` | lands on the contact block |
+| Every local link and file in every page; every sitemap URL | 200 (only `/_vercel/insights/script.js` 404s locally; Vercel serves it) |
+| Head tags (title, description, canonical, og, JSON-LD) | today's values on every page |
+| Retired-claims and em dash sweep (CLAUDE.md section 4) | no hits outside the allowed exceptions |
+
+## Speed (Lighthouse 12, mobile, median of 3, local server with gzip like Vercel)
+
+| Page | Lovable as downloaded | After our changes | Live today |
+|---|---|---|---|
+| `/` | 79 | 86 | 95 |
+| `/about` | 73 | 73 | 98 |
+| `/case-maestro` | 79 | 79 | 98 |
+| `/case-taskgpt-full` | | 76 | |
+
+Accessibility 100 and SEO 100 on all. What changed: fonts self-hosted and preloaded (first text
+1.8 to 2.4 s, was 2.6 to 3.0 s), About's layout shift gone (0.13 to 0), main script 597 KB to
+387 KB (parked pages out; case text moved into each page's own file). What remains: one ~0.7 s
+task on a mid-range phone while React starts the page, on every page. That is the cost of shipping
+the Lovable app and cannot be removed without replacing its code.
+
+Paintings were measured on every page at seven screen sizes up to 3840x2160: each one is shown
+whole on large screens and drawn wider than the screen on phones, so none was cropped or shrunk.
+
+## Not checked locally
+
+- Vercel redirects (`vercel.json`): check on the preview deployment.
