@@ -18,8 +18,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 
-CASES = ("maestro evaluateus levelup taskgpt-full yourhour jego earlyfoods job-desk "
-         "pattern-desk job-app-assistant repos-pay aatmnirbhar").split()
+# Parked (Dipesh, 19 Dec 2026): not built, not linked; vercel.json sends their addresses home.
+PARKED = ("job-desk", "pattern-desk", "job-app-assistant")
+CASES = ("maestro evaluateus levelup taskgpt-full yourhour jego earlyfoods "
+         "repos-pay aatmnirbhar").split()
 ROUTES = {"/": "index.html", "/about": "about.html", **{f"/case-{s}": f"case-{s}.html" for s in CASES}}
 
 

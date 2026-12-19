@@ -116,6 +116,8 @@ def table_rows_dots(work: Path) -> None:
 def apply_emdash_table(work: Path, table: list[dict]) -> None:
     for e in table:
         p = work / e["file"]
+        if not p.exists() and any(f"/case-{s}." in e["file"] for s in PARKED_SLUGS):
+            continue  # removed by patch_parked on an earlier run
         _edit(p, lambda t, e=e: t.replace(e["old"], e["new"]) if e["old"] in t else replace_once(t, e["old"], e["new"], e["file"]))
 
 
@@ -254,6 +256,60 @@ def patch_label_in_name(work: Path) -> None:
     _edit(work / rel, fix)
 
 
+# Parked case studies ---------------------------------------------------------
+
+PARKED_SLUGS = ("job-desk", "pattern-desk", "job-app-assistant")
+
+
+def patch_parked(work: Path) -> None:
+    """Parked case studies drop out of "Next case study" and the homepage's picture preload."""
+    (work / "src/lib/parked.ts").write_text((HERE / "patches/parked.ts").read_text())
+    # Their routes and words leave the build, so the main script no longer carries them.
+    # The router plugin writes a fresh routeTree.gen.ts at build time.
+    for slug in PARKED_SLUGS:
+        (work / f"src/routes/case-{slug}.tsx").unlink(missing_ok=True)
+        (work / f"src/lib/case-{slug}.ts").unlink(missing_ok=True)
+    (work / "src/routeTree.gen.ts").unlink(missing_ok=True)
+    imp = 'import { PARKED } from "@/lib/parked";\n'
+    for rel, old, new in [
+        ("src/components/CaseStudy.tsx",
+         "  const cards = experience.flatMap((group) => group.cards);\n",
+         "  const cards = experience.flatMap((group) => group.cards).filter((card) => !PARKED.has(card.href));\n"),
+        ("src/components/Vista.tsx",
+         "const cards: readonly Card[] = experience.flatMap((group) => group.cards);\n",
+         "const cards: readonly Card[] = experience.flatMap((group) => group.cards).filter((card) => !PARKED.has(card.href));\n"),
+    ]:
+        def fix(t: str, rel=rel, old=old, new=new) -> str:
+            t = replace_once(t, old, new, rel)
+            return t if imp in t else replace_once(t, 'import { experience } from "@/lib/portfolio";\n',
+                                                   'import { experience } from "@/lib/portfolio";\n' + imp, rel)
+        _edit(work / rel, fix)
+
+
+# Self-hosted fonts -----------------------------------------------------------
+
+PRELOAD_FONTS = ("reenie-beanie", "caveat", "courier-prime")
+
+
+def patch_fonts(work: Path) -> None:
+    """The four Lovable fonts come from /assets/lovable/fonts/ instead of Google Fonts.
+
+    Google's stylesheet blocked the first paint by about 0.85 s on a phone. The @font-face rules
+    now ride in the app's own stylesheet, and the Latin files of the three fonts every page
+    uses are preloaded. Londrina Sketch loads only when something uses it, as before.
+    """
+    rel = "src/routes/__root.tsx"
+    google = ('      { rel: "preconnect", href: "https://fonts.googleapis.com" },\n'
+              '      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },\n'
+              '      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Londrina+Sketch&family=Reenie+Beanie&family=Caveat:wght@400;500&family=Courier+Prime&display=swap" },\n')
+    local = "".join(f'      {{ rel: "preload", href: "/assets/lovable/fonts/{n}-400-latin.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" }},\n'
+                    for n in PRELOAD_FONTS)
+    _edit(work / rel, lambda t: replace_once(t, google, local, rel))
+    css = work / "src/styles.css"
+    faces = (HERE / "patches/fonts.css").read_text()
+    _edit(css, lambda t: t if faces in t else t + "\n" + faces)
+
+
 # Build output ---------------------------------------------------------------
 
 def patch_vite_config(work: Path) -> None:
@@ -270,6 +326,8 @@ EXTRA_STEPS: list = [
     ("motion pause", patch_motion_toggle),
     ("contact anchor", patch_contact_anchor),
     ("label in name", patch_label_in_name),
+    ("parked cases", patch_parked),
+    ("self-hosted fonts", patch_fonts),
 ]
 
 

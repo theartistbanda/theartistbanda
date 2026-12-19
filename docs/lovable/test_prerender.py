@@ -12,8 +12,10 @@ ENTRY = {"canonical": "https://dipeshgurav.com/case-levelup", "description": "To
 
 
 class InjectSeoTest(unittest.TestCase):
-    def test_routes_cover_the_14_pages(self):
-        self.assertEqual(len(pr.ROUTES), 14)
+    def test_routes_cover_the_11_live_pages(self):
+        self.assertEqual(len(pr.ROUTES), 11)
+        for parked in ["/case-job-desk", "/case-pattern-desk", "/case-job-app-assistant"]:
+            self.assertNotIn(parked, pr.ROUTES)
         self.assertEqual(pr.ROUTES["/"], "index.html")
         self.assertEqual(pr.ROUTES["/about"], "about.html")
         self.assertEqual(pr.ROUTES["/case-taskgpt-full"], "case-taskgpt-full.html")

@@ -180,5 +180,57 @@ class LabelInNameTest(unittest.TestCase):
             self.assertIn(("label in name", patch.patch_label_in_name), patch.EXTRA_STEPS)
 
 
+class ParkedTest(unittest.TestCase):
+    def test_parked_cases_left_out_of_next_links_and_preload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Path(tmp) / "w"
+            shutil.copytree(Path(__file__).resolve().parent / "app/src", w / "src")
+            patch.patch_parked(w)
+            patch.patch_parked(w)
+            parked = (w / "src/lib/parked.ts").read_text()
+            for href in ["/case-job-desk", "/case-pattern-desk", "/case-job-app-assistant"]:
+                self.assertIn(f'"{href}"', parked)
+            cs = (w / "src/components/CaseStudy.tsx").read_text()
+            self.assertEqual(cs.count('const cards = experience.flatMap((group) => group.cards).filter((card) => !PARKED.has(card.href));'), 1)
+            self.assertEqual(cs.count('import { PARKED } from "@/lib/parked";'), 1)
+            vista = (w / "src/components/Vista.tsx").read_text()
+            self.assertEqual(vista.count('const cards: readonly Card[] = experience.flatMap((group) => group.cards).filter((card) => !PARKED.has(card.href));'), 1)
+            self.assertEqual(vista.count('import { PARKED } from "@/lib/parked";'), 1)
+            self.assertIn(("parked cases", patch.patch_parked), patch.EXTRA_STEPS)
+            for slug in ["job-desk", "pattern-desk", "job-app-assistant"]:
+                self.assertFalse((w / f"src/routes/case-{slug}.tsx").exists(), slug)
+                self.assertFalse((w / f"src/lib/case-{slug}.ts").exists(), slug)
+            # the router plugin regenerates the route tree without them
+            self.assertFalse((w / "src/routeTree.gen.ts").exists())
+
+
+class FontsTest(unittest.TestCase):
+    def test_fonts_self_hosted(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Path(tmp) / "w"
+            shutil.copytree(Path(__file__).resolve().parent / "app/src", w / "src")
+            patch.patch_fonts(w)
+            patch.patch_fonts(w)
+            root = (w / "src/routes/__root.tsx").read_text()
+            self.assertNotIn("fonts.googleapis.com", root)
+            self.assertNotIn("fonts.gstatic.com", root)
+            for n in ("reenie-beanie", "caveat", "courier-prime"):
+                self.assertEqual(root.count(f'{{ rel: "preload", href: "/assets/lovable/fonts/{n}-400-latin.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" }},'), 1)
+            css = (w / "src/styles.css").read_text()
+            for fam in ("Caveat", "Courier Prime", "Reenie Beanie", "Londrina Sketch"):
+                self.assertIn(f"font-family: '{fam}';", css)
+            self.assertEqual(css.count("/assets/lovable/fonts/caveat-400-latin.woff2"), 2)  # weights 400 and 500
+            self.assertNotIn("gstatic", css)
+            self.assertIn(("self-hosted fonts", patch.patch_fonts), patch.EXTRA_STEPS)
+
+    def test_every_font_file_in_the_css_is_in_the_repo(self):
+        import re
+        here = Path(__file__).resolve().parent
+        names = set(re.findall(r"/assets/lovable/fonts/([a-z0-9-]+\.woff2)", (here / "patches/fonts.css").read_text()))
+        self.assertEqual(len(names), 8)
+        for n in names:
+            self.assertEqual((here.parent.parent / "assets/lovable/fonts" / n).read_bytes()[:4], b"wOF2", n)
+
+
 if __name__ == "__main__":
     unittest.main()

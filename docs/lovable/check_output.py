@@ -7,7 +7,7 @@ import html as htmllib
 import re
 
 EM = "—"
-FONTS = ("Caveat", "Reenie+Beanie", "Londrina+Sketch", "Courier+Prime")
+FONT_PRELOADS = ("reenie-beanie-400-latin.woff2", "caveat-400-latin.woff2", "courier-prime-400-latin.woff2")
 
 # CLAUDE.md section 4. Each: (pattern, message term, paths where it is allowed).
 RETIRED = [
@@ -37,6 +37,7 @@ RETIRED = [
 
 SCRIPT = re.compile(r"<script\b[^>]*>.*?</script>", re.S | re.I)
 STYLE = re.compile(r"<style\b[^>]*>.*?</style>", re.S | re.I)
+PARKED_HREFS = {"/case-job-desk", "/case-pattern-desk", "/case-job-app-assistant"}
 REF = re.compile(r'\s(?:src|href|poster)="(/[^"#?]*)')
 
 
@@ -65,15 +66,18 @@ def check_page(html: str, path: str, exists) -> list[str]:
     for s in SCRIPT.findall(html):
         if "application/ld+json" in s and EM in s:
             problems.append("em dash in JSON-LD")
-    fonts = re.search(r'href="https://fonts\.googleapis\.com/css2\?[^"]+"', html)
-    for font in FONTS:
-        if not fonts or font not in fonts.group(0):
-            problems.append(f"font missing: {font}")
+    if "fonts.googleapis.com" in html or "fonts.gstatic.com" in html:
+        problems.append("Google Fonts link (fonts are self-hosted)")
+    for name in FONT_PRELOADS:
+        if not re.search(r'<link rel="preload" href="/assets/lovable/fonts/' + re.escape(name) + r'" as="font"', html):
+            problems.append(f"font not preloaded: {name}")
     if not re.search(r'<script[^>]+src="/_lovable/[^"]+\.js"', html):
         problems.append("no app script in /_lovable/")
     for ref in sorted(set(REF.findall(html))):
         if ref.startswith("/__l5e/"):
             problems.append(f"Lovable server path: {ref}")
+        elif ref in PARKED_HREFS:
+            problems.append(f"link to parked page: {ref}")
         elif ref.startswith("/_vercel/"):
             pass  # served by Vercel at runtime (Web Analytics), never a file in the repo
         elif re.search(r"\.[a-z0-9]{2,5}$", ref) and not exists(ref):

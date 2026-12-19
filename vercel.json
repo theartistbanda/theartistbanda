@@ -4,8 +4,23 @@
   "redirects": [
     {
       "source": "/build-log",
-      "destination": "/case-job-app-assistant",
-      "statusCode": 301
+      "destination": "/",
+      "statusCode": 302
+    },
+    {
+      "source": "/case-job-desk",
+      "destination": "/",
+      "statusCode": 302
+    },
+    {
+      "source": "/case-pattern-desk",
+      "destination": "/",
+      "statusCode": 302
+    },
+    {
+      "source": "/case-job-app-assistant",
+      "destination": "/",
+      "statusCode": 302
     },
     {
       "source": "/career",

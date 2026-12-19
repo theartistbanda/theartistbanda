@@ -3,7 +3,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_output as co
 
-FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Sketch&amp;family=Reenie+Beanie&amp;family=Caveat:wght@400;500&amp;family=Courier+Prime&amp;display=swap"/>'
+FONTS = ''.join(f'<link rel="preload" href="/assets/lovable/fonts/{n}-400-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>' for n in ("reenie-beanie", "caveat", "courier-prime"))
 GOOD = f"""<!DOCTYPE html><html lang="en"><head><title>LevelUp case study | Dipesh Gurav</title>
 <meta name="description" content="A game that runs on business logic."/>
 <link rel="canonical" href="https://dipeshgurav.com/case-levelup"/>
@@ -13,7 +13,8 @@ GOOD = f"""<!DOCTYPE html><html lang="en"><head><title>LevelUp case study | Dipe
 <img src="/assets/lovable/levelup-cover.webp" alt="Cover"/></main>
 <script type="module" async="" src="/_lovable/index-x.js"></script></body></html>"""
 EXISTS = {"/assets/lovable/levelup-cover.webp", "/_lovable/styles-x.css", "/_lovable/index-x.js",
-          "/assets/levelup-dashboard-1.jpg"}
+          "/assets/levelup-dashboard-1.jpg", "/assets/lovable/fonts/reenie-beanie-400-latin.woff2",
+          "/assets/lovable/fonts/caveat-400-latin.woff2", "/assets/lovable/fonts/courier-prime-400-latin.woff2"}
 
 
 def check(html, path="/case-levelup"):
@@ -40,9 +41,13 @@ class CheckPageTest(unittest.TestCase):
         self.assertIn("em dash", " ".join(check(GOOD.replace("Work that", "Work — that"))))
         self.assertIn("em dash", " ".join(check(GOOD.replace('alt="Cover"', 'alt="A — B"'))))
 
-    def test_each_font_required(self):
-        for font in ("Caveat", "Reenie+Beanie", "Londrina+Sketch", "Courier+Prime"):
-            self.assertIn(f"font missing: {font}", check(GOOD.replace(font, "Nope")))
+    def test_each_font_preloaded(self):
+        for name in ("reenie-beanie", "caveat", "courier-prime"):
+            self.assertIn(f"font not preloaded: {name}-400-latin.woff2", check(GOOD.replace(f"{name}-400-latin", "nope")))
+
+    def test_google_fonts_rejected(self):
+        page = GOOD.replace("</head>", '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat"/></head>')
+        self.assertIn("Google Fonts link (fonts are self-hosted)", check(page))
 
     def test_no_hydration_script(self):
         self.assertIn("no app script in /_lovable/", check(GOOD.replace("/_lovable/index-x.js", "/other.js")))
@@ -56,6 +61,10 @@ class CheckPageTest(unittest.TestCase):
     def test_vercel_runtime_paths_not_missing(self):
         page = GOOD.replace("</head>", '<script defer src="/_vercel/insights/script.js"></script></head>')
         self.assertNotIn("missing file: /_vercel/insights/script.js", check(page))
+
+    def test_link_to_parked_case_rejected(self):
+        page = GOOD.replace("</body>", '<a href="/case-job-desk">Job Desk</a></body>')
+        self.assertIn("link to parked page: /case-job-desk", check(page))
 
     def test_retired_claims(self):
         cases = {"Nottingham": "Nottingham", "9 years": "9 years", "11 years": "11 years", "12+ years": "12+",
