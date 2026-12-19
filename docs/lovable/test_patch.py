@@ -91,5 +91,54 @@ class AllTest(unittest.TestCase):
             self.assertEqual(first, second)
 
 
+class TaskgptAndMotionTest(unittest.TestCase):
+    def patched_copy(self, tmp):
+        w = Path(tmp) / "w"
+        shutil.copytree(Path(__file__).resolve().parent / "app", w)
+        patch.patch_taskgpt_links(w)
+        patch.patch_motion_toggle(w)
+        return w
+
+    def test_taskgpt_link_block(self):
+        with tempfile.TemporaryDirectory() as t:
+            w = self.patched_copy(t)
+            self.assertIn('| { kind: "link"; text: string; href: string }', (w / "src/lib/maestro.ts").read_text())
+            cs = (w / "src/components/CaseStudy.tsx").read_text()
+            self.assertIn('case "link": return <p className="case-own-page" key={index}><a href={item.href}>', cs)
+            src = (w / "src/lib/case-taskgpt-full.ts").read_text()
+            self.assertEqual(src.count('"text": "Read this as its own case study"'), 17)
+            for href in ["document-search", "home", "reports", "authorai", "observability", "assistai", "agentic-ai",
+                         "chatbotify", "bcp", "knowledgebase", "dashboard", "translatebuddy", "shield", "shield-copilot",
+                         "deepfake-detection", "productivity-tracker"]:
+                self.assertIn(f'"href": "/case-taskgpt-{href}"', src)
+            self.assertEqual(src.count('"href": "/case-taskgpt-authorai"'), 2)
+            # first block of the Document Search section, right after the TranslateBuddy heading
+            self.assertRegex(src, r'"id": "document-search",\s*"title": "[^"]*",\s*"blocks": \[\s*\{ "kind": "link", "text": "Read this as its own case study", "href": "/case-taskgpt-document-search" \}')
+            self.assertRegex(src, r'"id": "translatebuddy"\s*\},\s*\{ "kind": "link", "text": "Read this as its own case study", "href": "/case-taskgpt-translatebuddy" \}')
+
+    def test_motion_toggle_patch(self):
+        with tempfile.TemporaryDirectory() as t:
+            w = self.patched_copy(t)
+            ws = (w / "src/components/WaterSound.tsx").read_text()
+            self.assertIn('import { MotionToggle } from "./MotionToggle";', ws)
+            self.assertIn("<><MotionToggle />", ws)
+            mt = (w / "src/components/MotionToggle.tsx").read_text()
+            self.assertIn('sessionStorage.getItem("motion")', mt)
+            self.assertIn("document.documentElement.dataset.motion", mt)
+            self.assertIn("aria-pressed", mt)
+            css = (w / "src/styles.css").read_text()
+            self.assertIn('html[data-motion="off"]', css)
+            self.assertIn("animation-play-state: paused", css)
+            self.assertIn(".case-own-page", css)
+
+    def test_task3_idempotent(self):
+        with tempfile.TemporaryDirectory() as t:
+            w = self.patched_copy(t)
+            before = {q: q.read_bytes() for q in w.rglob("*") if q.is_file()}
+            patch.patch_taskgpt_links(w)
+            patch.patch_motion_toggle(w)
+            self.assertEqual(before, {q: q.read_bytes() for q in w.rglob("*") if q.is_file()})
+
+
 if __name__ == "__main__":
     unittest.main()

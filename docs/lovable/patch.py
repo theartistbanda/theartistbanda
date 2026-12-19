@@ -26,10 +26,10 @@ class PatchError(Exception):
 
 
 def replace_once(text: str, old: str, new: str, where: str) -> str:
+    if new in text:  # already applied (new often contains old, so check it first)
+        return text
     if old in text:
         return text.replace(old, new, 1)
-    if new in text:
-        return text
     raise PatchError(f"{where}: anchor not found: {old[:60]}")
 
 
@@ -157,8 +157,82 @@ def apply_all(work: Path) -> list[str]:
     return log
 
 
+# TaskGPT product pages ------------------------------------------------------
+
+OWN_PAGE = "Read this as its own case study"
+# Product sections of the full TaskGPT case study, and headings inside "12 Chrome extensions",
+# mapped to the standalone pages (same links as today's case-taskgpt-full.html).
+TASKGPT_SECTIONS = {
+    "document-search": "document-search", "home-page": "home", "reports": "reports",
+    "authorai": "authorai", "observability": "observability", "assistai": "assistai",
+    "agentic-ai": "agentic-ai", "chatbotify": "chatbotify", "bcp": "bcp",
+    "knowledgebase-utility": "knowledgebase", "taskgpt-dashboard": "dashboard",
+}
+TASKGPT_HEADINGS = {
+    "translatebuddy": "translatebuddy", "taskscribe-and-authorai": "authorai", "shield": "shield",
+    "shield-co-pilot": "shield-copilot", "deepfake-detection": "deepfake-detection",
+    "productivity-tracker": "productivity-tracker",
+}
+
+
+def _link_block(slug: str) -> str:
+    return f'{{ "kind": "link", "text": "{OWN_PAGE}", "href": "/case-taskgpt-{slug}" }}'
+
+
+def patch_taskgpt_links(work: Path) -> None:
+    types = work / "src/lib/maestro.ts"
+    _edit(types, lambda t: replace_once(
+        t, '| { kind: "figure"; src: string; alt: string; width: number; height: number; caption: string };',
+        '| { kind: "figure"; src: string; alt: string; width: number; height: number; caption: string }\n  | { kind: "link"; text: string; href: string };',
+        "src/lib/maestro.ts"))
+    cs = work / "src/components/CaseStudy.tsx"
+    _edit(cs, lambda t: replace_once(
+        t, '      case "figure": return (',
+        '      case "link": return <p className="case-own-page" key={index}><a href={item.href}>{item.text} <ArrowUpRight size={14} aria-hidden="true" /></a></p>;\n      case "figure": return (',
+        "src/components/CaseStudy.tsx"))
+
+    f = work / "src/lib/case-taskgpt-full.ts"
+    text = f.read_text()
+    for sid, slug in TASKGPT_SECTIONS.items():
+        pat = re.compile(r'("id": "' + re.escape(sid) + r'",\s*"title": "[^"]*",\s*"blocks": \[)(?!\s*\{ "kind": "link")')
+        if not re.search(r'"id": "' + re.escape(sid) + r'",', text):
+            raise PatchError(f"src/lib/case-taskgpt-full.ts: section not found: {sid}")
+        text = pat.sub(lambda m: m.group(1) + "\n        " + _link_block(slug) + ",", text, count=1)
+    for hid, slug in TASKGPT_HEADINGS.items():
+        pat = re.compile(r'("kind": "heading",\s*"text": "[^"]*",\s*"id": "' + re.escape(hid) + r'"\s*\},)(?!\s*\{ "kind": "link")')
+        if not re.search(r'"id": "' + re.escape(hid) + r'"\s*\}', text):
+            raise PatchError(f"src/lib/case-taskgpt-full.ts: heading not found: {hid}")
+        text = pat.sub(lambda m: m.group(1) + "\n        " + _link_block(slug) + ",", text, count=1)
+    f.write_text(text)
+
+
+# Motion pause ---------------------------------------------------------------
+
+def patch_motion_toggle(work: Path) -> None:
+    (work / "src/components/MotionToggle.tsx").write_text((HERE / "patches/MotionToggle.tsx").read_text())
+    ws = work / "src/components/WaterSound.tsx"
+
+    def fix(t: str) -> str:
+        t = replace_once(t, 'import { waterBrightness, waterVolume } from "./water-volume";',
+                         'import { waterBrightness, waterVolume } from "./water-volume";\nimport { MotionToggle } from "./MotionToggle";',
+                         "src/components/WaterSound.tsx")
+        t = replace_once(t, '    <button type="button" className="water-toggle" onClick={toggle} aria-pressed={on}>',
+                         '    <><MotionToggle /><button type="button" className="water-toggle" onClick={toggle} aria-pressed={on}>',
+                         "src/components/WaterSound.tsx")
+        return replace_once(t, '      <span>Water sound: {on ? "on" : "off"}</span>\n    </button>\n',
+                            '      <span>Water sound: {on ? "on" : "off"}</span>\n    </button></>\n',
+                            "src/components/WaterSound.tsx")
+    _edit(ws, fix)
+    css = work / "src/styles.css"
+    extra = (HERE / "patches/motion.css").read_text()
+    _edit(css, lambda t: t if extra in t else t + extra)
+
+
 # Later tasks register more steps here.
-EXTRA_STEPS: list = []
+EXTRA_STEPS: list = [
+    ("taskgpt product links", patch_taskgpt_links),
+    ("motion pause", patch_motion_toggle),
+]
 
 
 if __name__ == "__main__":
