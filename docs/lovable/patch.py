@@ -400,6 +400,29 @@ def patch_vite_config(work: Path) -> None:
         'export default defineConfig({\n  vite: { build: { assetsDir: "_lovable" } },\n', "vite.config.ts"))
 
 
+# DG favicon -----------------------------------------------------------------
+
+def patch_favicon(work: Path) -> None:
+    """Every page shows Dipesh's DG favicon (assets/favicon.svg), as the TaskGPT product pages do."""
+    rel = "src/routes/__root.tsx"
+    _edit(work / rel, lambda t: t if 'href: "/assets/favicon.svg"' in t else replace_once(
+        t, '{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },',
+        '{ rel: "icon", href: "/assets/favicon.svg", type: "image/svg+xml" },', rel))
+
+
+# Case footer painting -------------------------------------------------------
+
+def patch_footer_art(work: Path) -> None:
+    """The river painting behind the case study footer shows through (Dipesh, 19 Dec 2026).
+
+    Lovable's own layers left about 1% of it visible. The override is appended after
+    Lovable's rules, so it wins; the values keep the footer text at 4.5:1 or better.
+    """
+    css = work / "src/styles.css"
+    extra = (HERE / "patches/footer-art.css").read_text()
+    _edit(css, lambda t: t if extra in t else t + "\n" + extra)
+
+
 # Later tasks register more steps here.
 EXTRA_STEPS: list = [
     ("vite assets dir", patch_vite_config),
@@ -410,6 +433,8 @@ EXTRA_STEPS: list = [
     ("parked cases", patch_parked),
     ("self-hosted fonts", patch_fonts),
     ("literal case heads", patch_route_heads),
+    ("dg favicon", patch_favicon),
+    ("footer art", patch_footer_art),
 ]
 
 

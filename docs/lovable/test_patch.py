@@ -264,5 +264,34 @@ class RouteHeadsTest(unittest.TestCase):
                 patch.patch_route_heads(w)
 
 
+class FaviconTest(unittest.TestCase):
+    def test_every_page_uses_the_dg_favicon(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Path(tmp) / "w"
+            shutil.copytree(Path(__file__).resolve().parent / "app/src", w / "src")
+            patch.patch_favicon(w)
+            patch.patch_favicon(w)
+            root = (w / "src/routes/__root.tsx").read_text()
+            self.assertEqual(root.count('{ rel: "icon", href: "/assets/favicon.svg", type: "image/svg+xml" },'), 1)
+            self.assertNotIn('href: "/favicon.svg"', root)
+            self.assertIn(("dg favicon", patch.patch_favicon), patch.EXTRA_STEPS)
+
+
+class FooterArtTest(unittest.TestCase):
+    def test_case_footer_painting_shows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Path(tmp) / "w"
+            shutil.copytree(Path(__file__).resolve().parent / "app/src", w / "src")
+            patch.patch_footer_art(w)
+            patch.patch_footer_art(w)
+            css = (w / "src/styles.css").read_text()
+            extra = (Path(__file__).resolve().parent / "patches/footer-art.css").read_text()
+            self.assertEqual(css.count(extra), 1)
+            # the override comes after Lovable's own rules, so it wins
+            self.assertGreater(css.index(extra), css.index(".case-ending-art {"))
+            self.assertIn(".case-ending-art { opacity: 1; }", extra)
+            self.assertIn(("footer art", patch.patch_footer_art), patch.EXTRA_STEPS)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -71,6 +71,9 @@ def check_page(html: str, path: str, exists) -> list[str]:
     for name in FONT_PRELOADS:
         if not re.search(r'<link rel="preload" href="/assets/lovable/fonts/' + re.escape(name) + r'" as="font"', html):
             problems.append(f"font not preloaded: {name}")
+    icons = re.findall(r'<link rel="icon"[^>]*>', html)
+    if not icons or any('href="/assets/favicon.svg"' not in i for i in icons):
+        problems.append("favicon is not the DG one (/assets/favicon.svg)")
     if not re.search(r'<script[^>]+src="/_lovable/[^"]+\.js"', html):
         problems.append("no app script in /_lovable/")
     for ref in sorted(set(REF.findall(html))):

@@ -29,6 +29,5 @@ python3 -I "$HERE/check_output.py" "$WORK/out" "$WORK/.output/public" "$REPO"
 
 rm -rf "$REPO/_lovable"
 cp -R "$WORK/.output/public/_lovable" "$REPO/_lovable"
-cp "$WORK/.output/public/favicon.svg" "$REPO/favicon.svg"
 cp "$WORK"/out/*.html "$REPO/"
-echo "Copied the pages, _lovable/ and favicon.svg into $REPO"
+echo "Copied the pages and _lovable/ into $REPO (the favicon is assets/favicon.svg, the DG one)"
