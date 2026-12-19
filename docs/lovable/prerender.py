@@ -36,6 +36,7 @@ def inject_seo(page: str, entry: dict) -> str:
     page = page.replace(ANALYTICS, "")
     page = re.sub(r'<meta (?:property="og:(?:image|url)"|name="twitter:image") content="[^"]*"/?>', "", page)
     page = re.sub(r'<link rel="canonical" href="[^"]*"/?>', "", page)
+    page = re.sub(r'<meta (?:property="og:description"|name="twitter:description") content="[^"]*"/?>', "", page)
     page = re.sub(r'<script type="application/ld\+json">.*?</script>', "", page, flags=re.S)
     desc = f'<meta name="description" content="{_attr(entry["description"])}"/>'
     if re.search(r'<meta name="description" content="[^"]*"/?>', page):
@@ -48,6 +49,8 @@ def inject_seo(page: str, entry: dict) -> str:
             f'<meta property="og:url" content="{url}"/>'
             f'<meta property="og:image" content="{img}"/>'
             f'<meta name="twitter:image" content="{img}"/>'
+            f'<meta property="og:description" content="{_attr(entry["description"])}"/>'
+            f'<meta name="twitter:description" content="{_attr(entry["description"])}"/>'
             + "".join(f'<script type="application/ld+json">{block}</script>' for block in entry["jsonld"])
             + ANALYTICS)
     return page.replace("</head>", tags + "</head>", 1)

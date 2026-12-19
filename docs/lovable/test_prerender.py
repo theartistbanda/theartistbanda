@@ -4,6 +4,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import prerender as pr
 
 PAGE = ('<html><head><title>T</title><meta name="description" content="Lovable words"/>'
+        '<meta property="og:description" content="Lovable preview words"/><meta name="twitter:description" content="Lovable card words"/>'
         '<meta property="og:image" content="/assets/levelup-hero-poster.webp"/>'
         '<meta name="twitter:image" content="/assets/levelup-hero-poster.webp"/></head><body></body></html>')
 ENTRY = {"canonical": "https://dipeshgurav.com/case-levelup", "description": "Today's words & more",
@@ -29,6 +30,11 @@ class InjectSeoTest(unittest.TestCase):
         self.assertEqual(out.count('name="twitter:image"'), 1)
         self.assertIn('<meta name="description" content="Today&#x27;s words &amp; more"/>', out)
         self.assertNotIn("Lovable words", out)
+        # link previews (LinkedIn, WhatsApp, X) carry the same words as the description
+        self.assertEqual(out.count('<meta property="og:description" content="Today&#x27;s words &amp; more"/>'), 1)
+        self.assertEqual(out.count('<meta name="twitter:description" content="Today&#x27;s words &amp; more"/>'), 1)
+        self.assertNotIn("Lovable preview words", out)
+        self.assertNotIn("Lovable card words", out)
         self.assertIn('<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork"}</script><script defer src="/_vercel/insights/script.js"></script></head>', out)
 
     def test_inject_seo_twice_is_stable(self):
