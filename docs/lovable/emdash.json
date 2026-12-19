@@ -1,0 +1,21 @@
+[
+  {"file": "src/routes/__root.tsx", "old": "{ title: \"Dipesh Gurav — Product Designer\" }", "new": "{ title: \"Dipesh Gurav, Product Designer\" }"},
+  {"file": "src/routes/__root.tsx", "old": "content: \"Dipesh Gurav — Product Designer\"", "new": "content: \"Dipesh Gurav, Product Designer\""},
+  {"file": "src/routes/index.tsx", "old": "\"Dipesh Gurav — Lead Product Designer, London\"", "new": "\"Dipesh Gurav, Lead Product Designer, London\""},
+  {"file": "src/routes/index.tsx", "old": "\"Dipesh Gurav — Lead Product Designer\"", "new": "\"Dipesh Gurav, Lead Product Designer\""},
+  {"file": "src/routes/about.tsx", "old": "\"About — Dipesh Gurav, Lead Product Designer\"", "new": "\"About Dipesh Gurav, Lead Product Designer\""},
+  {"file": "src/routes/case-maestro.tsx", "old": "\"Maestro — A conversation, not another dashboard | Dipesh Gurav\"", "new": "\"Maestro: a conversation, not another dashboard | Dipesh Gurav\""},
+  {"file": "src/routes/case-levelup.tsx", "old": "study.name + \" — Case study | Dipesh Gurav\"", "new": "study.name + \" case study | Dipesh Gurav\""},
+  {"file": "src/routes/case-evaluateus.tsx", "old": "study.name + \" — Case study | Dipesh Gurav\"", "new": "study.name + \" case study | Dipesh Gurav\""},
+  {"file": "src/routes/case-taskgpt-full.tsx", "old": "study.name + \" — Case study | Dipesh Gurav\"", "new": "study.name + \" case study | Dipesh Gurav\""},
+  {"file": "src/routes/case-yourhour.tsx", "old": "study.name + \" — Case study | Dipesh Gurav\"", "new": "study.name + \" case study | Dipesh Gurav\""},
+  {"file": "src/routes/case-jego.tsx", "old": "study.name + \" — Case study | Dipesh Gurav\"", "new": "study.name + \" case study | Dipesh Gurav\""},
+  {"file": "src/routes/case-earlyfoods.tsx", "old": "study.name + \" — Case study | Dipesh Gurav\"", "new": "study.name + \" case study | Dipesh Gurav\""},
+  {"file": "src/routes/case-job-desk.tsx", "old": "study.name + \" — Case study | Dipesh Gurav\"", "new": "study.name + \" case study | Dipesh Gurav\""},
+  {"file": "src/routes/case-pattern-desk.tsx", "old": "study.name + \" — Case study | Dipesh Gurav\"", "new": "study.name + \" case study | Dipesh Gurav\""},
+  {"file": "src/routes/case-job-app-assistant.tsx", "old": "study.name + \" — Case study | Dipesh Gurav\"", "new": "study.name + \" case study | Dipesh Gurav\""},
+  {"file": "src/routes/case-repos-pay.tsx", "old": "study.name + \" — Case study | Dipesh Gurav\"", "new": "study.name + \" case study | Dipesh Gurav\""},
+  {"file": "src/routes/case-aatmnirbhar.tsx", "old": "study.name + \" — Case study | Dipesh Gurav\"", "new": "study.name + \" case study | Dipesh Gurav\""},
+  {"file": "src/components/CaseStudy.tsx", "old": "a question, and a next step — all inside Google Chat.", "new": "a question, and a next step, all inside Google Chat."},
+  {"file": "src/components/CaseStudy.tsx", "old": "{name} — full-size image", "new": "{name}: full-size image"}
+]

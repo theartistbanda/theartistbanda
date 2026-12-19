@@ -1,0 +1,95 @@
+import json, shutil, sys, tempfile, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import patch
+
+EM = "—"
+
+
+def work_copy(tmp: Path, files: dict[str, str]) -> Path:
+    for rel, text in files.items():
+        p = tmp / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text)
+    return tmp
+
+
+class PathsTest(unittest.TestCase):
+    def test_asset_urls_rewritten(self):
+        with tempfile.TemporaryDirectory() as t:
+            w = work_copy(Path(t), {
+                "src/assets/scene-river-still.webp.asset.json": json.dumps({"url": "/__l5e/assets-v1/abc/scene-river-still.webp", "original_filename": "scene-river-still.webp", "size": 1}),
+                "src/lib/portfolio.ts": '"image": "/__l5e/assets-v1/a3/maestro-brief-1.webp",'})
+            patch.rewrite_asset_urls(w)
+            self.assertEqual(json.loads((w / "src/assets/scene-river-still.webp.asset.json").read_text())["url"], "/assets/lovable/scene-river-still.webp")
+            self.assertEqual((w / "src/lib/portfolio.ts").read_text(), '"image": "/assets/lovable/maestro-brief-1.webp",')
+
+    def test_absolute_site_links_relative(self):
+        with tempfile.TemporaryDirectory() as t:
+            w = work_copy(Path(t), {
+                "src/lib/case-levelup.ts": '"src": "https://dipeshgurav.com/assets/levelup-dashboard-1.jpg", "href": "https://dipeshgurav.com/case-jego"',
+                "src/components/SiteHeader.tsx": '<a href="https://dipeshgurav.com/dipesh-gurav-cv.pdf">',
+                "src/routes/case-maestro.tsx": '{ property: "og:image", content: "https://dipeshgurav.com/assets/maestro-hero-poster.webp" },'})
+            patch.relative_site_links(w)
+            self.assertEqual((w / "src/lib/case-levelup.ts").read_text(), '"src": "/assets/levelup-dashboard-1.jpg", "href": "/case-jego"')
+            self.assertEqual((w / "src/components/SiteHeader.tsx").read_text(), '<a href="/dipesh-gurav-cv.pdf">')
+            self.assertIn("https://dipeshgurav.com/assets/maestro-hero-poster.webp", (w / "src/routes/case-maestro.tsx").read_text())
+
+
+class TextTest(unittest.TestCase):
+    def test_spacing_glitches(self):
+        with tempfile.TemporaryDirectory() as t:
+            w = work_copy(Path(t), {"src/lib/case-x.ts": '"a timed challenge . Agents", "on Behance , under", "04 AuthorAI ( TaskScribe )", "09 BCP (Business Continuity Plan )", "wins something ."'})
+            patch.fix_spacing(w)
+            self.assertEqual((w / "src/lib/case-x.ts").read_text(), '"a timed challenge. Agents", "on Behance, under", "04 AuthorAI (TaskScribe)", "09 BCP (Business Continuity Plan)", "wins something."')
+
+    def test_year_range_dash(self):
+        with tempfile.TemporaryDirectory() as t:
+            w = work_copy(Path(t), {"src/lib/portfolio.ts": f'"dates": "2021 {EM} 2026",'})
+            patch.fix_year_ranges(w)
+            self.assertEqual((w / "src/lib/portfolio.ts").read_text(), '"dates": "2021–2026",')
+
+    def test_emdash_table_applied_and_none_left(self):
+        with tempfile.TemporaryDirectory() as t:
+            w = work_copy(Path(t), {
+                "src/routes/a.tsx": f'title: "Dipesh Gurav {EM} Lead Product Designer"',
+                "src/lib/b.ts": f'"caption": "The brief {EM} all inside Chat."'})
+            table = [{"file": "src/routes/a.tsx", "old": f"Dipesh Gurav {EM} Lead", "new": "Dipesh Gurav, Lead"},
+                     {"file": "src/lib/b.ts", "old": f"brief {EM} all", "new": "brief, all"}]
+            patch.apply_emdash_table(w, table)
+            patch.assert_no_emdash(w)
+            self.assertEqual((w / "src/routes/a.tsx").read_text(), 'title: "Dipesh Gurav, Lead Product Designer"')
+
+    def test_leftover_emdash_reported_with_file_and_line(self):
+        with tempfile.TemporaryDirectory() as t:
+            w = work_copy(Path(t), {"src/lib/b.ts": f'ok\n"x {EM} y"\n', "src/lib/c.ts": f"// a comment {EM} is fine\n",
+                                    "src/components/ui/d.tsx": f"{EM}", "src/routes/README.md": f"{EM}"})
+            with self.assertRaises(patch.PatchError) as e:
+                patch.assert_no_emdash(w)
+            self.assertIn("src/lib/b.ts:2", str(e.exception))
+            self.assertNotIn("c.ts", str(e.exception))
+
+    def test_missing_anchor_raises(self):
+        with self.assertRaises(patch.PatchError) as e:
+            patch.replace_once("abc", "zzz", "y", "f.ts")
+        self.assertIn("f.ts", str(e.exception))
+
+    def test_replace_once_already_applied_is_noop(self):
+        self.assertEqual(patch.replace_once("say y", "zzz", "y", "f.ts"), "say y")
+
+
+class AllTest(unittest.TestCase):
+    def test_idempotent_on_real_app(self):
+        app = Path(__file__).resolve().parent / "app"
+        with tempfile.TemporaryDirectory() as t:
+            w = Path(t) / "w"
+            shutil.copytree(app, w)
+            patch.apply_all(w)
+            first = {p: p.read_bytes() for p in w.rglob("*") if p.is_file()}
+            patch.apply_all(w)
+            second = {p: p.read_bytes() for p in w.rglob("*") if p.is_file()}
+            self.assertEqual(first, second)
+
+
+if __name__ == "__main__":
+    unittest.main()
