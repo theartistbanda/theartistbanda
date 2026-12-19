@@ -13,7 +13,7 @@
   the story wash (`patches/story.css`), the homepage footer on every page (`patch_site_footer`), the phone
   header with "DG" and a Menu button below 400px (`patches/header.css`), Patrick Hand in place of
   Caveat and Reenie Beanie (`patches/hand.css`), About without the six beliefs or the Aatmnirbhar section and with the longer
-  skills list, collapsed in its own full-width row, and three Notable lines (`patch_about_edits`, `patches/about-facts.css`), the story tweaks (`patches/story-tweaks.css`: no underline on "a call centre", no football
+  skills in their own full-width row, ten shown and the rest behind a button, and his Notable lines (`patch_about_edits`, `patches/about-facts.css`, `patches/SkillsList.tsx`), "Back to top" to the header and Home in the footer menu (`patch_back_to_top`, `patch_footer_home`), the story tweaks (`patches/story-tweaks.css`: no underline on "a call centre", no football
   by "Say hi", the phone popup fades where it is), the phone image viewer (`patches/ZoomImage.tsx`, `patches/lightbox.css`),
   and the type scale (`patches/type.css`: every font size in rem, run last). Write our own CSS in rem, or a
   second build will not recognise it after the type step (a test checks this).

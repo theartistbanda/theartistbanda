@@ -82,6 +82,15 @@ whole on large screens and drawn wider than the screen on phones, so none was cr
   Aatmnirbhar case study), the new founding-designer and state-of-mind lines, 79 skills.
 - No sideways scroll at 320 or 390; Safari's engine as in the previous round.
 
+## Back to top, footer Home, About skills (19 Dec 2026)
+
+- "Back to top" on the homepage, About and Maestro, at 1440 and 390 wide: lands at the very top with
+  the header in view; the next Tab goes to the name.
+- Home first in the Menu column, marked current only on the homepage; on phones the Menu links are in
+  two columns. Footer text 4.81:1 or better at 320, 390 and 1440.
+- About: ten skills shown, "Show all 74 skills and tools" opens the rest (aria-expanded), all 74 in the
+  HTML. axe clean on all 22, no sideways scroll, Safari's engine with the same fonts.
+
 ## Not checked locally
 
 - Vercel redirects (`vercel.json`): check on the preview deployment.

@@ -1,4 +1,4 @@
-import json, shutil, sys, tempfile, unittest
+import json, re, shutil, sys, tempfile, unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import patch
@@ -731,25 +731,63 @@ class AboutEditsTest(unittest.TestCase):
             self.assertNotIn("individual contributor", text)
             self.assertIn("their experience, the environment they are in and their state of mind", text)
             for skill in ("Claude Code", "Rapid Prototyping", "MoSCoW and STAR Techniques", "tvOS", "Autodesk 3ds Max",
-                          "Adobe Creative Cloud (Illustrator, Photoshop, After Effects, Premiere Pro)", "Motion Design"):
+                          "Adobe Creative Cloud (Illustrator, Photoshop, After Effects, Premiere Pro)", "Animation"):
                 self.assertIn(f'"{skill}"', page, skill)
-            self.assertNotIn('"Motion",', page)
-            self.assertEqual(page.count('"Cross-cultural"'), 1)
-            # Notable (Dipesh, 19 Dec 2026): rules 7, 8 and 12 wording, each line once.
-            for line in ("<li>TaskUs product suite: around 35,000 people a day across 14 countries</li>",
-                         "<li>Scaled the TaskUs global design system, and built TaskGPT’s from scratch with token architecture</li>",
-                         "<li>Nearly 400 customer survey replies for EarlyFoods problem discovery</li>"):
+            # Taken out (Dipesh, 19 Dec 2026).
+            for skill in ("Experimentation", "Multi-audience Platforms", "Motion", "Motion Design", "Cross-cultural", "Product Strategy"):
+                self.assertNotIn(f'"{skill}"', page, skill)
+            # Notable, in his words (Dipesh, 19 Dec 2026), the rest as they were; no Repos Pay line.
+            for line in ("<li>AI enterprise suite with around 35k active users across 14 countries</li>",
+                         "<li>Built and scaled design systems</li>", "<li>YourHour · 4.6★ · 1M+ downloads</li>",
+                         "<li>LevelUp at AWS Summit London 2025</li>", "<li>300+ research sessions on YourHour</li>",
+                         "<li>Problem discovery survey of 400 customers</li>"):
                 self.assertEqual(page.count(line), 1, line)
-            # Availability, Experience and Notable in one row; skills full width, collapsed, separated by dots.
+            for gone in ("Repos Pay for Repos Energy", "TaskUs product suite", "Nearly 400 customer survey"):
+                self.assertNotIn(gone, page)
+            # Skills: a full-width row, the ten most relevant always shown, the rest behind a button.
             self.assertEqual(page.count('<section className="about-skills-row" aria-labelledby="skills-title">'), 1)
-            self.assertEqual(page.count('<details className="about-skills-more"><summary>Show all 79 skills and tools</summary>'), 1)
-            self.assertIn("</ul></details></section>", page)
+            self.assertNotIn("<details", page)
+            m = re.search(r"<SkillsList shown=\{10\} skills=\{(\[.*?\])\} />", page)
+            self.assertIsNotNone(m)
+            skills = json.loads(m.group(1))
+            self.assertEqual(skills[:10], list(patch.SKILLS_FIRST))
+            self.assertEqual(len(skills), 74)
+            self.assertEqual(len(set(skills)), 74)
+            self.assertEqual(page.count('import { SkillsList } from "@/components/SkillsList";'), 1)
+            self.assertTrue((w / "src/components/SkillsList.tsx").exists())
             css = (w / "src/styles.css").read_text()
             facts = (Path(patch.__file__).resolve().parent / "patches/about-facts.css").read_text()
             self.assertEqual(css.count(facts), 1)
             self.assertIn("grid-column: 1 / -1", facts)
             self.assertIn("repeat(3, minmax(0, 1fr))", facts)
             self.assertIn(("about edits", patch.patch_about_edits), patch.EXTRA_STEPS)
+
+
+class BackToTopTest(unittest.TestCase):
+    """"Back to top" goes to the very top, header and menu in view (Dipesh, 19 Dec 2026)."""
+
+    def test_back_to_top_links_go_to_the_header(self):
+        app = Path(__file__).resolve().parent / "app"
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Path(tmp) / "w"
+            shutil.copytree(app, w, ignore=shutil.ignore_patterns("node_modules"))
+            patch.apply_all(w)
+            header = (w / "src/components/SiteHeader.tsx").read_text()
+            self.assertEqual(header.count('<header id="top" '), 1)  # after the phone header step
+            for rel in ("src/components/Vista.tsx", "src/components/PageFooter.tsx"):
+                hrefs = re.findall(r'href=(\S+?)>Back to top', (w / rel).read_text())
+                self.assertTrue(hrefs, rel)
+                self.assertEqual(set(hrefs), {'"#top"'}, rel)
+            self.assertIn(("back to top", patch.patch_back_to_top), patch.EXTRA_STEPS)
+            # Home first in the Menu column (Dipesh, 19 Dec 2026), only marked current on the homepage.
+            home = '<Link to="/" activeOptions={{ exact: true }}>Home</Link>\n            <Link to="/about">About</Link>'
+            for rel in ("src/components/Vista.tsx", "src/components/PageFooter.tsx"):
+                self.assertEqual((w / rel).read_text().count(home), 1, rel)
+            self.assertIn(("footer home", patch.patch_footer_home), patch.EXTRA_STEPS)
+            layout = (Path(patch.__file__).resolve().parent / "patches/footer-layout.css").read_text()
+            phone = layout[layout.index("@media (max-width: 760px)"):]
+            self.assertIn(".footer-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));", phone)
+            self.assertIn(".footer-menu h2 { grid-column: 1 / -1; }", phone)
 
 
 class StoryTweaksTest(unittest.TestCase):

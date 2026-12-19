@@ -606,9 +606,12 @@ def patch_footer_layout(work: Path) -> None:
         t = _swap(t, '<span className="case-label">GOOD THINGS START WITH A CONVERSATION</span>', "",
                   lambda s: "GOOD THINGS" not in s, rel)
         t = _swap(t, '<a href={backToTop}>Back to top ↑</a></div>', "</div>",
-                  lambda s: s.count("Back to top ↑") == 1 and "{backToTop}>Back to top ↑</a>\n          </nav>" in s, rel)
+                  lambda s: s.count("Back to top ↑") == 1 and "Back to top ↑</a>\n          </nav>" in s, rel)
+        if "Back to top ↑</a>\n          </nav>" in t:
+            return t
+        # "Back to top" goes to the header (id="top", patch_back_to_top), so the name and menu are in view.
         return replace_once(t, BEHANCE + "\n          </nav>",
-                            BEHANCE + "\n            <a href={backToTop}>Back to top ↑</a>\n          </nav>", rel)
+                            BEHANCE + '\n            <a href="#top">Back to top ↑</a>\n          </nav>', rel)
     _edit(work / rel, case)
 
     rel2 = "src/components/Vista.tsx"
@@ -617,9 +620,11 @@ def patch_footer_layout(work: Path) -> None:
         t = _swap(t, '            <span className="eyebrow">GOOD THINGS START WITH A CONVERSATION</span>\n', "",
                   lambda s: "GOOD THINGS" not in s, rel2)
         t = _swap(t, '\n          <a href="#main">Back to top ↑</a>\n        </div>', "\n        </div>",
-                  lambda s: s.count("Back to top ↑") == 1 and '"#main">Back to top ↑</a>\n          </nav>' in s, rel2)
+                  lambda s: s.count("Back to top ↑") == 1 and "Back to top ↑</a>\n          </nav>" in s, rel2)
+        if "Back to top ↑</a>\n          </nav>" in t:
+            return t
         return replace_once(t, BEHANCE + "\n          </nav>",
-                            BEHANCE + '\n            <a href="#main">Back to top ↑</a>\n          </nav>', rel2)
+                            BEHANCE + '\n            <a href="#top">Back to top ↑</a>\n          </nav>', rel2)
     _edit(work / rel2, home)
     _append_css(work, "footer-layout.css")
 
@@ -824,9 +829,13 @@ def patch_hand_font(work: Path) -> None:
 # About, story and image viewer (Dipesh, 19 Dec 2026) --------------------------
 
 ABOUT_DESCRIPTION = "Dipesh Gurav, Lead Product Designer in London: 12 years in design, enterprise AI tools for around 35,000 people a day and YourHour (1M+ downloads)."
-NOTABLE_FIRST = ("TaskUs product suite: around 35,000 people a day across 14 countries",
-                 "Scaled the TaskUs global design system, and built TaskGPT’s from scratch with token architecture")
-NOTABLE_LAST = "Nearly 400 customer survey replies for EarlyFoods problem discovery"
+# Notable lines in Dipesh's words (19 Dec 2026), spelling fixed.
+NOTABLE_FIRST = ("AI enterprise suite with around 35k active users across 14 countries", "Built and scaled design systems")
+NOTABLE_LAST = "Problem discovery survey of 400 customers"
+# Skills Dipesh took out (19 Dec 2026), and the ten always shown, most relevant first.
+SKILLS_REMOVED = {"Experimentation", "Multi-audience Platforms", "Motion", "Motion Design", "Cross-cultural", "Product Strategy"}
+SKILLS_FIRST = ("AI Interfaces", "Design Systems", "Behavioural UX", "User Research", "Data-dense Enterprise UX",
+                "Interaction Design", "Rapid Prototyping", "Accessibility · WCAG 2.2 AA", "Figma", "Claude Code")
 NEW_SKILLS = [
     "User Experience Design", "User Interface Design", "Wireframing", "Prototyping", "Rapid Prototyping", "MCPs",
     "Claude Code", "Design in Code", "Design Engineering", "AI Augmentation", "Empathy Maps", "Behaviour Maps",
@@ -840,6 +849,44 @@ NEW_SKILLS = [
     "Agile Methodologies", "Autodesk Maya", "Autodesk 3ds Max", "Blender", "Video Editing", "Information Architecture",
     "Mobile Interface Design", "Brand Design", "Logo and Identity Design", "Graphic Design",
 ]
+
+
+def _skills_row(t: str, rel: str) -> str:
+    """Lovable's skills list becomes a full-width row: his list joined to Lovable's, the removed ones out,
+    SKILLS_FIRST shown and the rest behind a button (patches/SkillsList.tsx)."""
+    m = re.search(r'<section><h2>Skills · Tools</h2><ul className="about-skills">\{\[(.*?)\]\.map\(s=><li key=\{s\}>\{s\}</li>\)\}</ul></section>', t)
+    if not m:
+        if "<SkillsList shown={" in t:
+            return t
+        raise PatchError(f"{rel}: skills list not found")
+    skills = []
+    for s in json.loads("[" + m.group(1) + "]") + NEW_SKILLS:
+        if s not in SKILLS_REMOVED and s not in skills:
+            skills.append(s)
+    missing = [s for s in SKILLS_FIRST if s not in skills]
+    if missing:
+        raise PatchError(f"{rel}: skills to show first are not in the list: {missing}")
+    ordered = list(SKILLS_FIRST) + [s for s in skills if s not in SKILLS_FIRST]
+    row = ('<section className="about-skills-row" aria-labelledby="skills-title"><h2 id="skills-title">Skills · Tools</h2>'
+           f'<SkillsList shown={{{len(SKILLS_FIRST)}}} skills={{{json.dumps(ordered, ensure_ascii=False)}}} /></section>')
+    return t[:m.start()] + row + t[m.end():]
+
+
+def patch_back_to_top(work: Path) -> None:
+    """"Back to top" goes to the header (Dipesh, 19 Dec 2026): it went to the main content, which starts
+    below the header, so the name and menu stayed off screen. The footer layout step writes the links."""
+    head = "src/components/SiteHeader.tsx"
+    _edit(work / head, lambda t: replace_once(t, "<header ref={header} className=", '<header id="top" ref={header} className=', head))
+
+
+FOOTER_HOME = '<Link to="/" activeOptions={{ exact: true }}>Home</Link>\n            '
+
+
+def patch_footer_home(work: Path) -> None:
+    """Home is the first link in the footer's Menu column (Dipesh, 19 Dec 2026)."""
+    for rel in ("src/components/Vista.tsx", "src/components/PageFooter.tsx"):
+        _edit(work / rel, lambda t, rel=rel: replace_once(t, '<Link to="/about">About</Link>',
+                                                          FOOTER_HOME + '<Link to="/about">About</Link>', rel))
 
 
 def patch_about_edits(work: Path) -> None:
@@ -856,20 +903,16 @@ def patch_about_edits(work: Path) -> None:
         # (rule 12), and EarlyFoods' survey replies, never interviews (rule 8).
         t = _swap(t, "<li>Aatmnirbhar Bharat mark, used on Indian-made goods</li>", "".join(f"<li>{s}</li>" for s in NOTABLE_FIRST),
                   lambda s: NOTABLE_FIRST[0] in s, rel)
+        t = _swap(t, "<li>Repos Pay for Repos Energy, credit for fuel delivery</li>", "",
+                  lambda s: "Repos Pay for Repos Energy" not in s, rel)
         t = replace_once(t, "<li>300+ research sessions on YourHour</li>",
                          f"<li>300+ research sessions on YourHour</li><li>{NOTABLE_LAST}</li>", rel)
-        t = _swap(t, '"Figma", "Motion", ', '"Figma", "Motion Design", ', lambda s: '"Motion Design"' in s, rel)
-        added = "".join(f", {json.dumps(s)}" for s in NEW_SKILLS)
-        t = replace_once(t, '"Product Strategy"].map(', '"Product Strategy"' + added + "].map(", rel)
-        # Skills get a full-width row under the three facts, collapsed, as one line of words (patches/about-facts.css).
-        skills = re.search(r'<ul className="about-skills">\{\[(.*?)\]\.map\(', t)
-        count = len(json.loads("[" + skills.group(1) + "]"))
-        t = replace_once(t, '<section><h2>Skills · Tools</h2><ul className="about-skills">{[',
-                         '<section className="about-skills-row" aria-labelledby="skills-title"><h2 id="skills-title">Skills · Tools</h2>'
-                         f'<details className="about-skills-more"><summary>Show all {count} skills and tools</summary><ul className="about-skills">{{[', rel)
-        t = replace_once(t, "].map(s=><li key={s}>{s}</li>)}</ul></section>", "].map(s=><li key={s}>{s}</li>)}</ul></details></section>", rel)
+        t = _skills_row(t, rel)
+        t = replace_once(t, 'import { SiteHeader } from "@/components/SiteHeader";\n',
+                         'import { SiteHeader } from "@/components/SiteHeader";\nimport { SkillsList } from "@/components/SkillsList";\n', rel)
         old = 'const description = "The person behind the work: twelve years in design, six operating principles and a mark India picked up.";'
         return replace_once(t, old, f"const description = {json.dumps(ABOUT_DESCRIPTION)};", rel)
+    (work / "src/components/SkillsList.tsx").write_text((HERE / "patches/SkillsList.tsx").read_text())
     _edit(work / rel, fix)
     # The proud paragraph is no longer shown: keep it out of the page's script too.
     _edit(work / "src/lib/about.ts",
@@ -946,6 +989,8 @@ EXTRA_STEPS: list = [
     ("about edits", patch_about_edits),
     ("story tweaks", patch_story_tweaks),
     ("lightbox", patch_lightbox),
+    ("back to top", patch_back_to_top),
+    ("footer home", patch_footer_home),
     ("type scale", patch_type),
 ]
 
