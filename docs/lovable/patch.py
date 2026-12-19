@@ -703,7 +703,17 @@ def patch_copy_buttons(work: Path) -> None:
 
 
 def patch_story(work: Path) -> None:
-    """A light green layer over the painting in the story section, and upright story text."""
+    """A light green layer over the painting in the story section; the story in Patrick Hand.
+
+    Patrick Hand is used only by the homepage story, so only the homepage preloads it.
+    """
+    rel = "src/routes/index.tsx"
+    _edit(work / rel, lambda t: replace_once(
+        t,
+        '      { name: "twitter:card", content: "summary_large_image" },\n    ],\n  }),',
+        '      { name: "twitter:card", content: "summary_large_image" },\n    ],\n'
+        '    links: [{ rel: "preload", href: "/assets/lovable/fonts/patrick-hand-400-latin.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" }],\n  }),',
+        rel))
     _append_css(work, "story.css")
 
 

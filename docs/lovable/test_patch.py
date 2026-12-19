@@ -231,7 +231,7 @@ class FontsTest(unittest.TestCase):
         import re
         here = Path(__file__).resolve().parent
         names = set(re.findall(r"/assets/lovable/fonts/([a-z0-9-]+\.woff2)", (here / "patches/fonts.css").read_text()))
-        self.assertEqual(len(names), 8)
+        self.assertEqual(len(names), 10)  # 8 Lovable files + 2 Patrick Hand (the homepage story)
         for n in names:
             self.assertEqual((here.parent.parent / "assets/lovable/fonts" / n).read_bytes()[:4], b"wOF2", n)
 
@@ -484,6 +484,7 @@ class FooterLayoutTest(unittest.TestCase):
             css = (w / "src/styles.css").read_text()
             extra = (Path(__file__).resolve().parent / "patches/footer-layout.css").read_text()
             self.assertEqual(css.count(extra), 1)
+            self.assertRegex(extra, r"\.vista-footer::before \{[^}]*backdrop-filter: blur")  # the painting's streaks soften behind the footer
             self.assertIn(("footer layout", patch.patch_footer_layout), patch.EXTRA_STEPS)
 
 
@@ -571,6 +572,8 @@ class CopyButtonTest(unittest.TestCase):
             self.assertIn("navigator.clipboard", comp)
             self.assertIn('role="status"', comp)  # "Copied" is announced
             self.assertIn("Copied", comp)
+            css = (Path(__file__).resolve().parent / "patches/copy.css").read_text()
+            self.assertRegex(css, r"\.copy-button \{[^}]*border: 0;")  # no border (Dipesh, 19 Dec 2026)
             self.assertIn(("copy buttons", patch.patch_copy_buttons), patch.EXTRA_STEPS)
 
 
@@ -585,6 +588,12 @@ class StoryWashTest(unittest.TestCase):
             self.assertEqual(css.count(extra), 1)
             self.assertIn(".vista-story::before", extra)
             self.assertIn("font-style: normal", extra)  # no slant faked on a font without an italic
+            self.assertIn('font-family: "Patrick Hand"', extra)  # Dipesh's pick, 19 Dec 2026
+            index = (w / "src/routes/index.tsx").read_text()
+            self.assertEqual(index.count('href: "/assets/lovable/fonts/patrick-hand-400-latin.woff2", as: "font"'), 1)  # homepage only
+            fonts = (Path(__file__).resolve().parent / "patches/fonts.css").read_text()
+            self.assertIn("url(/assets/lovable/fonts/patrick-hand-400-latin.woff2)", fonts)
+            self.assertTrue((Path(__file__).resolve().parents[2] / "assets/lovable/fonts/patrick-hand-400-latin.woff2").exists())
             self.assertIn(("story wash", patch.patch_story), patch.EXTRA_STEPS)
 
 

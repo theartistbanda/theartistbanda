@@ -1,7 +1,9 @@
 /* Footer layout (Dipesh, 19 Dec 2026): no line over "Let's make it human"; on the homepage it has
    the same ink as the footer links. One soft wash runs behind the whole homepage footer, so the
    Menu, Case Studies and contact blocks and the legals line all sit on the same tone with no
-   visible patch edges (it replaces Lovable's separate blurred patch behind each column). */
+   visible patch edges (it replaces Lovable's separate blurred patch behind each column). It also
+   blurs the painting behind it a little, so the pale brush streaks in the river's reflection read as
+   soft colour instead of white lines through the footer (Dipesh, 19 Dec 2026). */
 .vista-contact, .case-footer-contact { border-top: 0; }
 .vista-contact h2 { margin-top: 0; }
 .case-footer-contact h2 { margin-top: 0; }
@@ -11,7 +13,7 @@
 .vista-contact .contact-email { display: block; width: fit-content; color: var(--story-ink); }  /* email and phone on their own lines */
 .vista-contact .doodle-football { --ink: var(--story-ink); --paper: var(--background); }
 .vista-footer { isolation: isolate; }
-.vista-footer::before { content: ""; position: absolute; inset: -60px 0 0 0; z-index: 0; pointer-events: none; background: color-mix(in oklab, var(--background) 74%, transparent); mask-image: linear-gradient(to bottom, transparent, black 90px); }
+.vista-footer::before { content: ""; position: absolute; inset: -60px 0 0 0; z-index: 0; pointer-events: none; background: color-mix(in oklab, var(--background) 74%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); mask-image: linear-gradient(to bottom, transparent, black 90px); }
 .vista-footer .footer-column::before, .vista-contact::before { display: none; }
 .footer-legals { position: relative; z-index: 1; }
 @media (max-width: 760px) {
