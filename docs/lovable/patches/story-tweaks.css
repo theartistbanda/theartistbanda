@@ -1,0 +1,6 @@
+/* Touch screens only ever show the story's project card pinned at the bottom centre, so it stays
+   there while it fades out. It used to jump to the top left and slide back for a moment
+   (Dipesh, 19 Dec 2026). */
+@media (hover: none) {
+  .vista-preview { left: 50%; top: auto; bottom: 74px; width: min(300px, calc(100vw - 48px)); translate: -50% 0; rotate: -1.5deg; }
+}

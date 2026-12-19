@@ -13,7 +13,7 @@
   "/about": {
     "file": "about.html",
     "canonical": "https://dipeshgurav.com/about",
-    "description": "Dipesh Gurav, Lead Product Designer in London: 12 years in design, enterprise AI tools for around 35,000 people a day, YourHour (1M+ downloads) and six beliefs.",
+    "description": "Dipesh Gurav, Lead Product Designer in London: 12 years in design, enterprise AI tools for around 35,000 people a day and YourHour (1M+ downloads).",
     "og_image": "https://dipeshgurav.com/assets/og-card.png",
     "jsonld": [
       "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"AboutPage\",\n  \"name\": \"About Dipesh Gurav\",\n  \"url\": \"https://dipeshgurav.com/about\",\n  \"mainEntity\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"alternateName\": \"The Artist Banda\",\n    \"url\": \"https://dipeshgurav.com\"\n  }\n}"

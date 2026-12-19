@@ -533,6 +533,14 @@ COPY_FIXES = [
     # The phone number spaced as on the CV (Dipesh, 19 Dec 2026).
     ("src/components/PageFooter.tsx", ">+44 7352673152<", ">+44 7352 673152<"),
     ("src/components/Vista.tsx", ">+44 7352673152<", ">+44 7352 673152<"),
+    # About, as a founding designer, shorter (Dipesh, 19 Dec 2026).
+    ("src/lib/about.ts",
+     "For most of my career I have been an individual contributor on projects with no clear brief. There was always an idea, a problem or a gap, and how and where to start was mine to decide. I preferred it that way.",
+     "For most of my career I have been a founding designer, often the only designer on the team. Each project began as an idea, a problem or a gap, and where to start was mine to decide."),
+    # How a product feels: the person's environment and state of mind too; no Aatmnirbhar on About (Dipesh, 19 Dec 2026).
+    ("src/lib/about.ts",
+     "How a product feels comes from the person's experience, and the screen comes later. Understanding people and their behaviour comes first, whether I am designing an AI tool for operators on live calls, a wellbeing app, or a logo that ended up on Indian-made goods across the country.",
+     "How a product feels comes from the person: their experience, the environment they are in and their state of mind. The screen comes later. Understanding people and their behaviour comes first, whether I am designing an AI tool for operators on live calls or a wellbeing app."),
 ]
 
 
@@ -750,11 +758,10 @@ def patch_site_footer(work: Path) -> None:
         section = (
             '\n          <section id="contact" className="vista-contact" aria-labelledby={`${id}-contact-title`}>\n'
             f'            <h2 id={{`${{id}}-contact-title`}}>{title.group(1)}</h2>\n'
-            f'            <div className="contact-hello"><a className="contact-cta" {cta}</a><Football /></div>\n'
+            f'            <div className="contact-hello"><a className="contact-cta" {cta}</a></div>\n'
             + "".join(f'            {line.replace("case-email", "contact-email")}\n' for line in lines)
             + "          </section>")
         t = t[:found.start()] + t[found.end():]
-        t = replace_once(t, COPY_IMPORT, COPY_IMPORT + '\nimport { Football } from "./Doodles";', rel)
         t = replace_once(t, '<footer className="case-footer">', SITE_FOOTER, rel)
         t = replace_once(t, '<div className="case-footer-columns">', '<div className="vista-shore">' + section, rel)
         t = replace_once(t, '<nav className="footer-column" aria-labelledby={`${id}-menu-title`}>',
@@ -814,6 +821,90 @@ def patch_hand_font(work: Path) -> None:
     _append_css(work, "hand.css")
 
 
+# About, story and image viewer (Dipesh, 19 Dec 2026) --------------------------
+
+ABOUT_DESCRIPTION = "Dipesh Gurav, Lead Product Designer in London: 12 years in design, enterprise AI tools for around 35,000 people a day and YourHour (1M+ downloads)."
+NEW_SKILLS = [
+    "User Experience Design", "User Interface Design", "Wireframing", "Prototyping", "Rapid Prototyping", "MCPs",
+    "Claude Code", "Design in Code", "Design Engineering", "AI Augmentation", "Empathy Maps", "Behaviour Maps",
+    "User Stories", "User Personas", "Demographic Studies", "User and Product Flows", "MoSCoW and STAR Techniques",
+    "PRD Writing", "BRD Writing", "User Research", "Stakeholder Research", "Stakeholder Interviews", "Product Demos",
+    "Multi-tenant Product Design", "SaaS", "Android", "iOS", "tvOS", "Lovable", "Weavy", "Cursor", "Framer", "Webflow",
+    "Rive", "Adobe Creative Cloud (Illustrator, Photoshop, After Effects, Premiere Pro)", "Usability Testing",
+    "User Testing", "Interaction Design", "Micro-interaction Design", "Animation", "Illustration", "Iconography",
+    "Typography", "Design System Scaling", "Market Research", "Competitor Research", "Macro and Micro Research",
+    "Business Model Research", "Subscription Models", "Heuristic Research", "HTML/CSS", "JavaScript", "Gamification",
+    "Agile Methodologies", "Autodesk Maya", "Autodesk 3ds Max", "Blender", "Video Editing", "Information Architecture",
+    "Mobile Interface Design", "Brand Design", "Logo and Identity Design", "Graphic Design",
+]
+
+
+def patch_about_edits(work: Path) -> None:
+    """About without the six beliefs or the Aatmnirbhar section and Notable line; more skills.
+    (The words are in COPY_FIXES.)"""
+    rel = "src/routes/about.tsx"
+
+    def fix(t: str) -> str:
+        t = re.sub(r'\n[ \t]*<section aria-labelledby="principles-title">.*?</section>(?=\n)', "", t, count=1)
+        t = re.sub(r'\n[ \t]*<section className="about-proud".*?</section>(?=\n)', "", t, count=1)
+        t = t.replace('import { ArrowUpRight } from "lucide-react";\n', "")
+        t = t.replace('import { ProjectLink } from "@/components/ProjectLink";\n', "")
+        t = _swap(t, "<li>Aatmnirbhar Bharat mark, used on Indian-made goods</li>", "",
+                  lambda s: "Aatmnirbhar" not in s, rel)
+        t = _swap(t, '"Figma", "Motion", ', '"Figma", "Motion Design", ', lambda s: '"Motion Design"' in s, rel)
+        added = "".join(f", {json.dumps(s)}" for s in NEW_SKILLS)
+        t = replace_once(t, '"Product Strategy"].map(', '"Product Strategy"' + added + "].map(", rel)
+        old = 'const description = "The person behind the work: twelve years in design, six operating principles and a mark India picked up.";'
+        return replace_once(t, old, f"const description = {json.dumps(ABOUT_DESCRIPTION)};", rel)
+    _edit(work / rel, fix)
+    # The proud paragraph is no longer shown: keep it out of the page's script too.
+    _edit(work / "src/lib/about.ts",
+          lambda t: re.sub(r',\n  "proud": "[^"\n]*"(?=\n\};)', "", t, count=1))
+    for gone in ("principles-title", "about-proud", "Aatmnirbhar"):
+        if gone in (work / rel).read_text():
+            raise PatchError(f"{rel}: {gone} still on the page")
+
+
+def patch_story_tweaks(work: Path) -> None:
+    """Only links to case studies are underlined in the story (Dipesh: "a call centre" opened nothing,
+    and would teach people that the underlined words do nothing); no football by "Say hi"; the phone
+    card fades where it is (patches/story-tweaks.css)."""
+    rel = "src/components/Vista.tsx"
+
+    def fix(t: str) -> str:
+        t = _swap(t, '<span className="vista-link">a call centre</span>', "a call centre",
+                  lambda s: "It started in a call centre, where" in s, rel)
+        t = _swap(t, "</a><Football /></div>", "</a></div>", lambda s: "<Football />" not in s, rel)
+        return _swap(t, 'import { Football, SketchFilter } from "./Doodles";', 'import { SketchFilter } from "./Doodles";',
+                     lambda s: "Football" not in s, rel)
+    _edit(work / rel, fix)
+    _append_css(work, "story-tweaks.css")
+
+
+def patch_lightbox(work: Path) -> None:
+    """Phones: a case study image opens full screen, with pinch and double-tap zoom, drag to pan
+    and a close button at the top right (patches/ZoomImage.tsx, patches/lightbox.css)."""
+    (work / "src/components/ZoomImage.tsx").write_text((HERE / "patches/ZoomImage.tsx").read_text())
+    rel = "src/components/CaseStudy.tsx"
+
+    def fix(t: str) -> str:
+        t = replace_once(t, 'import { SiteHeader } from "./SiteHeader";\n',
+                         'import { SiteHeader } from "./SiteHeader";\nimport { ZoomImage } from "./ZoomImage";\n', rel)
+        t = replace_once(
+            t,
+            '{image && <div className="case-lightbox-scroll"><img src={image.src} alt={image.alt} width={image.width} height={image.height} /></div>}',
+            '{image && <ZoomImage key={image.src} src={image.src} alt={image.alt} width={image.width} height={image.height} />}', rel)
+        # Closing hands focus back to the button that opened the image (Radix had nothing to return to).
+        t = replace_once(t, "const [image, setImage] = useState<Figure | null>(null);\n",
+                         "const [image, setImage] = useState<Figure | null>(null);\n  const opener = useRef<HTMLElement | null>(null);\n", rel)
+        t = replace_once(t, "onClick={() => setImage(item)}",
+                         "onClick={(event) => { opener.current = event.currentTarget; setImage(item); }}", rel)
+        return replace_once(t, '<DialogContent className="case-lightbox">',
+                            '<DialogContent className="case-lightbox" onCloseAutoFocus={(event) => { event.preventDefault(); opener.current?.focus(); }}>', rel)
+    _edit(work / rel, fix)
+    _append_css(work, "lightbox.css")
+
+
 # Later tasks register more steps here.
 EXTRA_STEPS: list = [
     ("vite assets dir", patch_vite_config),
@@ -837,6 +928,9 @@ EXTRA_STEPS: list = [
     ("site footer", patch_site_footer),
     ("phone header", patch_phone_header),
     ("hand font", patch_hand_font),
+    ("about edits", patch_about_edits),
+    ("story tweaks", patch_story_tweaks),
+    ("lightbox", patch_lightbox),
     ("type scale", patch_type),
 ]
 

@@ -634,8 +634,7 @@ class SiteFooterTest(unittest.TestCase):
             self.assertIn('<a className="contact-cta" href="mailto:contact@dipeshgurav.com" target="_blank" rel="noreferrer">', foot)
             self.assertEqual(foot.count("<CopyButton value="), 2)
             self.assertEqual(foot.count('className="contact-email"'), 2)
-            self.assertIn("<Football />", foot)
-            self.assertIn('import { Football } from "./Doodles";', foot)
+            self.assertNotIn("Football", foot)  # no football by "Say hi" (Dipesh, 19 Dec 2026)
             self.assertIn('<div className="footer-legals">', foot)
             self.assertIn("aria-current=", foot)
             self.assertEqual(foot.count("Back to top ↑"), 1)
@@ -709,6 +708,82 @@ class HandFontTest(unittest.TestCase):
     def test_output_check_wants_the_new_preloads(self):
         import check_output
         self.assertEqual(check_output.FONT_PRELOADS, ("patrick-hand-400-latin.woff2", "courier-prime-400-latin.woff2"))
+
+
+class AboutEditsTest(unittest.TestCase):
+    """About: no six beliefs, no Aatmnirbhar, founding designer, more skills (Dipesh, 19 Dec 2026)."""
+
+    def test_about_sections_and_words(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            for _ in range(2):
+                patch.patch_copy(w)
+                patch.patch_about_edits(w)
+            page = (w / "src/routes/about.tsx").read_text()
+            text = (w / "src/lib/about.ts").read_text()
+            self.assertNotIn("principles-title", page)
+            self.assertNotIn("about-proud", page)
+            self.assertNotIn("Aatmnirbhar", page)
+            self.assertNotIn("ProjectLink", page)  # only the proud section used these
+            self.assertNotIn("ArrowUpRight", page)
+            self.assertNotIn("Indian-made goods", text)
+            self.assertIn("For most of my career I have been a founding designer", text)
+            self.assertNotIn("individual contributor", text)
+            self.assertIn("their experience, the environment they are in and their state of mind", text)
+            for skill in ("Claude Code", "Rapid Prototyping", "MoSCoW and STAR Techniques", "tvOS", "Autodesk 3ds Max",
+                          "Adobe Creative Cloud (Illustrator, Photoshop, After Effects, Premiere Pro)", "Motion Design"):
+                self.assertIn(f'"{skill}"', page, skill)
+            self.assertNotIn('"Motion",', page)
+            self.assertEqual(page.count('"Cross-cultural"'), 1)
+            self.assertIn(("about edits", patch.patch_about_edits), patch.EXTRA_STEPS)
+
+
+class StoryTweaksTest(unittest.TestCase):
+    """Only case study links are underlined in the story; no football; the phone popup fades where it is."""
+
+    def test_story(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_story_tweaks(w)
+            patch.patch_story_tweaks(w)
+            vista = (w / "src/components/Vista.tsx").read_text()
+            self.assertIn("It started in a call centre, where", vista)
+            self.assertNotIn('<span className="vista-link">a call centre</span>', vista)
+            self.assertNotIn("<Football />", vista)
+            extra = (PATCHES / "story-tweaks.css").read_text()
+            self.assertEqual((w / "src/styles.css").read_text().count(extra), 1)
+            self.assertIn("@media (hover: none)", extra)
+            self.assertIn(("story tweaks", patch.patch_story_tweaks), patch.EXTRA_STEPS)
+
+    def test_phone_footer_lists_case_studies_first(self):
+        css = (PATCHES / "footer-layout.css").read_text()
+        phone = css[css.index("@media (max-width: 760px)"):]
+        self.assertIn(".footer-cases { order: 1; }", phone)
+        self.assertIn(".footer-menu { order: 2; }", phone)
+
+
+class LightboxTest(unittest.TestCase):
+    """Phones: images open full screen, pinch to zoom, drag to pan, close at the top right."""
+
+    def test_zoomable_lightbox(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_lightbox(w)
+            patch.patch_lightbox(w)
+            case = (w / "src/components/CaseStudy.tsx").read_text()
+            self.assertIn('import { ZoomImage } from "./ZoomImage";', case)
+            self.assertEqual(case.count("<ZoomImage key={image.src}"), 1)
+            # Closing hands focus back to the image button that opened it (it went to the page body before).
+            self.assertEqual(case.count("opener.current = event.currentTarget"), 1)
+            self.assertIn('onCloseAutoFocus={(event) => { event.preventDefault(); opener.current?.focus(); }}', case)
+            self.assertNotIn('<div className="case-lightbox-scroll"><img', case)
+            self.assertTrue((w / "src/components/ZoomImage.tsx").exists())
+            extra = (PATCHES / "lightbox.css").read_text()
+            self.assertEqual((w / "src/styles.css").read_text().count(extra), 1)
+            self.assertIn("height: 100dvh", extra)
+            self.assertIn("touch-action: none", extra)
+            self.assertIn("--tw-translate-x: 0", extra)  # the build drops "translate: none"; zero the dialog's centring offset instead
+            self.assertIn(("lightbox", patch.patch_lightbox), patch.EXTRA_STEPS)
 
 
 if __name__ == "__main__":

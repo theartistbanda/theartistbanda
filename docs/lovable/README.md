@@ -12,7 +12,10 @@
   About footer, copy buttons (`patches/CopyButton.tsx`, `patches/copy.css`), email links in a new tab,
   the story wash (`patches/story.css`), the homepage footer on every page (`patch_site_footer`), the phone
   header with "DG" and a Menu button below 400px (`patches/header.css`), Patrick Hand in place of
-  Caveat and Reenie Beanie (`patches/hand.css`), and the type scale (`patches/type.css`: every font size in rem, run last). Write our own CSS in rem, or a
+  Caveat and Reenie Beanie (`patches/hand.css`), About without the six beliefs or the Aatmnirbhar section and with the longer
+  skills list (`patch_about_edits`), the story tweaks (`patches/story-tweaks.css`: no underline on "a call centre", no football
+  by "Say hi", the phone popup fades where it is), the phone image viewer (`patches/ZoomImage.tsx`, `patches/lightbox.css`),
+  and the type scale (`patches/type.css`: every font size in rem, run last). Write our own CSS in rem, or a
   second build will not recognise it after the type step (a test checks this).
 - `prerender.py`: saves each route as HTML and adds today's SEO tags (`seo.json`) and Vercel Analytics.
 - `check_output.py`: checks every page before it is copied in.

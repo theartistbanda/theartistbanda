@@ -67,6 +67,21 @@ whole on large screens and drawn wider than the screen on phones, so none was cr
 - Safari's engine: same fonts and page heights as Chrome; the TaskGPT and LevelUp height differences
   (up to 113px on a 62,000px page) are the same on the live site before this change.
 
+## About edits, phone image viewer, story tweaks (19 Dec 2026)
+
+- axe-core: the 11 pages at 1440 and 390 wide, clean; the header with the phone menu open, clean.
+- Footer text contrast: 4.85:1 or better on the homepage, About and Maestro at 320 and 390 wide, with
+  Case Studies above Menu on phones and no football.
+- Phone image viewer (iPhone 13 profile, Chrome and WebKit): fills the screen (390 by 664), close button
+  44px round at the top right; double-tap zooms 2.5 times at the tap and back; one finger pans when zoomed,
+  kept inside the picture; pinch zooms up to 5 times. Closing returns focus to the image button (on the
+  live site before this change it went to the page body). Wider screens keep the framed dialog.
+- Story popup on a phone: closing it by a tap outside now fades it where it was (it used to jump to the
+  top left at full strength and slide back).
+- About: no beliefs section, no Aatmnirbhar section or Notable line (the site footer still lists the
+  Aatmnirbhar case study), the new founding-designer and state-of-mind lines, 79 skills.
+- No sideways scroll at 320 or 390; Safari's engine as in the previous round.
+
 ## Not checked locally
 
 - Vercel redirects (`vercel.json`): check on the preview deployment.

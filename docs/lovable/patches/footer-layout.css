@@ -16,6 +16,10 @@
 .vista-footer::before { content: ""; position: absolute; inset: -60px 0 0 0; z-index: 0; pointer-events: none; background: color-mix(in oklab, var(--background) 74%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); mask-image: linear-gradient(to bottom, transparent, black 90px); }
 .vista-footer .footer-column::before, .vista-contact::before { display: none; }
 .footer-legals { position: relative; z-index: 1; }
+/* Phones: Case Studies before Menu; "Say hi" centred now that the football is gone (Dipesh, 19 Dec 2026). */
 @media (max-width: 760px) {
   .vista-contact .contact-email { margin-inline: auto; }
+  .footer-cases { order: 1; }
+  .footer-menu { order: 2; }
+  .vista-contact .contact-hello { padding-left: 0; }
 }
