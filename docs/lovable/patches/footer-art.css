@@ -1,14 +1,15 @@
-/* Case study footer: the river painting shows through (Dipesh, 19 Dec 2026), the way the homepage
-   footer does it: the painting at full strength, a light tint, and a soft blurred patch behind each
-   block of text. Every line of footer text measured at 4.84:1 or better against the painting's worst
-   2% of pixels, at widths 320 to 2560. Re-measure if these values change. */
-.case-ending-art { opacity: 1; }
+/* Case study and About endings match the homepage footer (Dipesh, 19 Dec 2026). The footer itself
+   is the homepage's markup (patch_site_footer), so its wash, ink, columns and breakpoints come from
+   the homepage rules; here the river painting is placed by the homepage's own formula, so the same
+   part of it sits behind the footer at every width. The top fade keeps "Back to the story" and
+   "Next case study" on the page colour; the bottom mist is the homepage's, behind the legals line.
+   Re-measure the footer text contrast (4.5:1 or better, 320 to 2560px wide) if these change. */
+.case-ending { container-type: inline-size; background: var(--background); --art-w: max(100cqw, 1100px); --footer-h: 380px; }
+.case-ending-art { opacity: 1; inset: auto; bottom: calc(var(--footer-h) - var(--art-w) * .4); left: calc((100cqw - var(--art-w)) * var(--art-shift, .2)); width: var(--art-w); max-width: none; height: auto; transform: none; }
 .case-ending::before { background: linear-gradient(to bottom, var(--background) 0px, color-mix(in oklab, var(--background) 90%, transparent) 120px, color-mix(in oklab, var(--background) 82%, transparent) 168px, transparent 240px); }
-.case-footer { background: color-mix(in oklab, var(--pond) 22%, transparent); }
-.case-footer .footer-column::before, .case-footer-contact::before, .case-legals::before { content: ""; display: block; position: absolute; inset: -26px -28px; z-index: -1; border-radius: 40px; background: color-mix(in oklab, var(--pond) 76%, transparent); filter: blur(20px); pointer-events: none; }
-.case-footer-contact, .case-legals { position: relative; isolation: isolate; }
-.case-legals > * { position: relative; }
+.case-ending::after { content: ""; position: absolute; inset: auto 0 0 0; z-index: -1; height: 130px; pointer-events: none; background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--background) 86%, transparent)); }
 @media (max-width: 760px) {
+  .case-ending { --art-w: max(100cqw, 900px); --art-shift: .74; }
+  .case-ending-art { bottom: 0; }
   .case-ending::before { background: linear-gradient(to bottom, var(--background) 0px, color-mix(in oklab, var(--background) 90%, transparent) 160px, color-mix(in oklab, var(--background) 82%, transparent) 210px, transparent 290px); }
-  .case-footer .footer-column::before, .case-footer-contact::before, .case-legals::before { inset: -30px -16px; background: color-mix(in oklab, var(--pond) 88%, transparent); }
 }

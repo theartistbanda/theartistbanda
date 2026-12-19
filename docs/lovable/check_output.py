@@ -7,7 +7,7 @@ import html as htmllib
 import re
 
 EM = "—"
-FONT_PRELOADS = ("reenie-beanie-400-latin.woff2", "caveat-400-latin.woff2", "courier-prime-400-latin.woff2")
+FONT_PRELOADS = ("patrick-hand-400-latin.woff2", "courier-prime-400-latin.woff2")
 
 # CLAUDE.md section 4. Each: (pattern, message term, paths where it is allowed).
 RETIRED = [

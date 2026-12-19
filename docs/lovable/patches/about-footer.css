@@ -1,3 +1,8 @@
 /* About ends like a case study (Dipesh, 19 Dec 2026). Its "Back to the story" is the only link,
    so the case pages' rule for the last link (a grid) would put the arrow on its own line. */
 .about-ending .case-next > a:first-child { display: inline-flex; }
+/* About's own painting fills the page behind it, so the footer painting fades in over it instead of
+   starting on a hard edge, and nothing is laid over the top of it (Dipesh, 19 Dec 2026). */
+.about-ending { background: transparent; }
+.about-ending::before { background: none; }
+.case-ending-stage { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; mask-image: linear-gradient(to bottom, transparent, black 240px); }

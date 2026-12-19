@@ -3,6 +3,6 @@
    Caveat has no italic, so the browser was slanting it artificially. */
 .vista-story { position: relative; }
 .vista-story::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: color-mix(in oklab, var(--background) 34%, transparent); mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent); }
-/* Patrick Hand for the story paragraphs (Dipesh's pick, 19 Dec 2026): plainer handwriting that reads
-   more easily. It runs larger than Caveat, so 0.8 of the size keeps the letters about as tall. */
-.vista-text .story-entry p { font-family: "Patrick Hand", var(--font-hand-body); font-size: calc(clamp(1.6875rem, 2.85cqw, 2.375rem) * 0.8); line-height: 1.55; font-style: normal; letter-spacing: 0; word-spacing: 0; }
+/* The story paragraphs are in Patrick Hand (Dipesh's pick, 19 Dec 2026), from --font-hand-body
+   (hand.css); its size-adjust keeps the letters about as tall as Caveat's were. */
+.vista-text .story-entry p { line-height: 1.55; font-style: normal; letter-spacing: 0; word-spacing: 0; }

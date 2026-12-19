@@ -3,7 +3,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_output as co
 
-FONTS = ''.join(f'<link rel="preload" href="/assets/lovable/fonts/{n}-400-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>' for n in ("reenie-beanie", "caveat", "courier-prime"))
+FONTS = ''.join(f'<link rel="preload" href="/assets/lovable/fonts/{n}-400-latin.woff2" as="font" type="font/woff2" crossorigin="anonymous"/>' for n in ("patrick-hand", "courier-prime"))
 GOOD = f"""<!DOCTYPE html><html lang="en"><head><title>LevelUp case study | Dipesh Gurav</title>
 <meta name="description" content="A game that runs on business logic."/>
 <link rel="canonical" href="https://dipeshgurav.com/case-levelup"/>
@@ -13,8 +13,8 @@ GOOD = f"""<!DOCTYPE html><html lang="en"><head><title>LevelUp case study | Dipe
 <img src="/assets/lovable/levelup-cover.webp" alt="Cover"/></main>
 <script type="module" async="" src="/_lovable/index-x.js"></script></body></html>"""
 EXISTS = {"/assets/lovable/levelup-cover.webp", "/_lovable/styles-x.css", "/_lovable/index-x.js",
-          "/assets/levelup-dashboard-1.jpg", "/assets/lovable/fonts/reenie-beanie-400-latin.woff2",
-          "/assets/lovable/fonts/caveat-400-latin.woff2", "/assets/lovable/fonts/courier-prime-400-latin.woff2",
+          "/assets/levelup-dashboard-1.jpg", "/assets/lovable/fonts/patrick-hand-400-latin.woff2",
+          "/assets/lovable/fonts/courier-prime-400-latin.woff2",
           "/assets/favicon.svg"}
 
 
@@ -43,7 +43,7 @@ class CheckPageTest(unittest.TestCase):
         self.assertIn("em dash", " ".join(check(GOOD.replace('alt="Cover"', 'alt="A — B"'))))
 
     def test_each_font_preloaded(self):
-        for name in ("reenie-beanie", "caveat", "courier-prime"):
+        for name in ("patrick-hand", "courier-prime"):
             self.assertIn(f"font not preloaded: {name}-400-latin.woff2", check(GOOD.replace(f"{name}-400-latin", "nope")))
 
     def test_google_fonts_rejected(self):

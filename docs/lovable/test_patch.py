@@ -218,13 +218,15 @@ class FontsTest(unittest.TestCase):
             root = (w / "src/routes/__root.tsx").read_text()
             self.assertNotIn("fonts.googleapis.com", root)
             self.assertNotIn("fonts.gstatic.com", root)
-            for n in ("reenie-beanie", "caveat", "courier-prime"):
+            for n in ("patrick-hand", "courier-prime"):
                 self.assertEqual(root.count(f'{{ rel: "preload", href: "/assets/lovable/fonts/{n}-400-latin.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" }},'), 1)
             css = (w / "src/styles.css").read_text()
             for fam in ("Caveat", "Courier Prime", "Reenie Beanie", "Londrina Sketch"):
                 self.assertIn(f"font-family: '{fam}';", css)
             self.assertEqual(css.count("/assets/lovable/fonts/caveat-400-latin.woff2"), 2)  # weights 400 and 500
             self.assertNotIn("gstatic", css)
+            for n in ("reenie-beanie", "caveat"):  # Reenie Beanie only on the homepage (patch_story); Caveat retired
+                self.assertNotIn(f'fonts/{n}-400-latin.woff2", as: "font"', root)
             self.assertIn(("self-hosted fonts", patch.patch_fonts), patch.EXTRA_STEPS)
 
     def test_every_font_file_in_the_css_is_in_the_repo(self):
@@ -289,7 +291,7 @@ class FooterArtTest(unittest.TestCase):
             self.assertEqual(css.count(extra), 1)
             # the override comes after Lovable's own rules, so it wins
             self.assertGreater(css.index(extra), css.index(".case-ending-art {"))
-            self.assertIn(".case-ending-art { opacity: 1; }", extra)
+            self.assertIn(".case-ending-art { opacity: 1;", extra)
             self.assertIn(("footer art", patch.patch_footer_art), patch.EXTRA_STEPS)
 
 
@@ -525,6 +527,11 @@ class AboutFooterTest(unittest.TestCase):
             about = (w / "src/routes/about.tsx").read_text()
             self.assertEqual(about.count('<div className="case-ending about-ending">'), 1)
             self.assertEqual(about.count('className="case-ending-art"'), 1)
+            # the painting fades in over About's own full-page painting, with no seam (Dipesh, 19 Dec 2026)
+            self.assertIn('<div className="case-ending-stage" aria-hidden="true"><img className="case-ending-art"', about)
+            extra = (Path(__file__).resolve().parent / "patches/about-footer.css").read_text()
+            self.assertIn("mask-image: linear-gradient(to bottom, transparent", extra)
+            self.assertIn(".about-ending { background: transparent; }", extra)
             self.assertIn("Back to the story", about)
             end = about.index('<div className="case-ending about-ending">')
             self.assertLess(end, about.index("<PageFooter"))  # the footer sits inside the painted ending
@@ -588,13 +595,120 @@ class StoryWashTest(unittest.TestCase):
             self.assertEqual(css.count(extra), 1)
             self.assertIn(".vista-story::before", extra)
             self.assertIn("font-style: normal", extra)  # no slant faked on a font without an italic
-            self.assertIn('font-family: "Patrick Hand"', extra)  # Dipesh's pick, 19 Dec 2026
+            self.assertNotIn("font-family", extra)  # Patrick Hand comes from --font-hand-body now (hand.css)
+            self.assertNotIn("* 0.8", extra)  # the size match is the font's size-adjust
             index = (w / "src/routes/index.tsx").read_text()
-            self.assertEqual(index.count('href: "/assets/lovable/fonts/patrick-hand-400-latin.woff2", as: "font"'), 1)  # homepage only
+            self.assertEqual(index.count('href: "/assets/lovable/fonts/reenie-beanie-400-latin.woff2", as: "font"'), 1)  # the hero line, homepage only
             fonts = (Path(__file__).resolve().parent / "patches/fonts.css").read_text()
             self.assertIn("url(/assets/lovable/fonts/patrick-hand-400-latin.woff2)", fonts)
             self.assertTrue((Path(__file__).resolve().parents[2] / "assets/lovable/fonts/patrick-hand-400-latin.woff2").exists())
             self.assertIn(("story wash", patch.patch_story), patch.EXTRA_STEPS)
+
+
+APP = Path(__file__).resolve().parent / "app"
+PATCHES = Path(__file__).resolve().parent / "patches"
+
+
+def _app_copy(tmp):
+    w = Path(tmp) / "w"
+    shutil.copytree(APP, w, ignore=shutil.ignore_patterns("node_modules"))
+    return w
+
+
+class SiteFooterTest(unittest.TestCase):
+    """Case studies and About end with the homepage footer (Dipesh, 19 Dec 2026)."""
+
+    def test_page_footer_is_the_homepage_footer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _app_copy(tmp)
+            patch.apply_all(w)
+            foot = (w / "src/components/PageFooter.tsx").read_text()
+            self.assertIn('<footer className="vista-footer">', foot)
+            self.assertIn('<div className="vista-shore">', foot)
+            for gone in ("case-footer", "case-hello", "case-email", "case-legals"):
+                self.assertNotIn(gone, foot)
+            contact = foot.index('<section id="contact" className="vista-contact"')
+            menu = foot.index('className="footer-column footer-menu"')
+            self.assertLess(contact, menu)  # contact first, as on the homepage (it leads on phones)
+            self.assertLess(menu, foot.index('className="footer-column footer-cases"'))
+            self.assertIn('<a className="contact-cta" href="mailto:contact@dipeshgurav.com" target="_blank" rel="noreferrer">', foot)
+            self.assertEqual(foot.count("<CopyButton value="), 2)
+            self.assertEqual(foot.count('className="contact-email"'), 2)
+            self.assertIn("<Football />", foot)
+            self.assertIn('import { Football } from "./Doodles";', foot)
+            self.assertIn('<div className="footer-legals">', foot)
+            self.assertIn("aria-current=", foot)
+            self.assertEqual(foot.count("Back to top ↑"), 1)
+            steps = [n for n, _ in patch.EXTRA_STEPS]
+            self.assertIn(("site footer", patch.patch_site_footer), patch.EXTRA_STEPS)
+            self.assertLess(steps.index("mail in a new tab"), steps.index("site footer"))
+
+    def test_painting_sits_as_on_the_homepage(self):
+        css = (PATCHES / "footer-art.css").read_text()
+        self.assertIn(".case-ending-art { opacity: 1;", css)
+        self.assertIn("container-type: inline-size", css)
+        self.assertIn("--art-w: max(100cqw, 1100px)", css)
+        self.assertIn("bottom: calc(var(--footer-h) - var(--art-w) * .4)", css)
+        self.assertIn("left: calc((100cqw - var(--art-w)) * var(--art-shift, .2))", css)
+        self.assertIn("--art-w: max(100cqw, 900px); --art-shift: .74;", css)
+        self.assertNotIn("--pond", css)  # the light homepage wash, not the old dark tint
+
+
+class PhoneHeaderTest(unittest.TestCase):
+    """Phones: "DG" instead of the name, no arrows, one line or a Menu button (Dipesh, 19 Dec 2026)."""
+
+    def test_initials_and_menu(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_phone_header(w)
+            patch.patch_phone_header(w)
+            hdr = (w / "src/components/SiteHeader.tsx").read_text()
+            self.assertIn('<span className="wordmark-short">DG</span><span className="wordmark-full">Dipesh Gurav</span>', hdr)
+            self.assertEqual(hdr.count('className="menu-toggle"'), 1)
+            self.assertIn("aria-expanded={open}", hdr)
+            self.assertIn('aria-controls="site-nav"', hdr)
+            self.assertIn('<nav id="site-nav" aria-label="Main navigation"', hdr)
+            css = (w / "src/styles.css").read_text()
+            extra = (PATCHES / "header.css").read_text()
+            self.assertEqual(css.count(extra), 1)
+            self.assertIn(".shared-header nav svg { display: none; }", extra)
+            self.assertIn("@media (max-width: 399px)", extra)
+            steps = [n for n, _ in patch.EXTRA_STEPS]
+            self.assertIn(("phone header", patch.patch_phone_header), patch.EXTRA_STEPS)
+            self.assertLess(steps.index("mail in a new tab"), steps.index("phone header"))
+            self.assertLess(steps.index("phone header"), steps.index("type scale"))
+
+
+class HandFontTest(unittest.TestCase):
+    """Patrick Hand everywhere, except the homepage hero line (Dipesh, 19 Dec 2026)."""
+
+    def test_both_hand_tokens_are_patrick_hand(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_hand_font(w)
+            patch.patch_hand_font(w)
+            css = (w / "src/styles.css").read_text()
+            extra = (PATCHES / "hand.css").read_text()
+            self.assertEqual(css.count(extra), 1)
+            self.assertGreater(css.index(extra), css.index("--font-hand-body: "))
+            self.assertIn('--font-hand: "Patrick Hand Display"', extra)
+            self.assertIn('--font-hand-body: "Patrick Hand Body"', extra)
+            self.assertIn('.balcony-line { font-family: "Reenie Beanie"', extra)
+            self.assertIn(("hand font", patch.patch_hand_font), patch.EXTRA_STEPS)
+
+    def test_size_matched_faces(self):
+        import re
+        fonts = (PATCHES / "fonts.css").read_text()
+        for fam, adjust in (("Patrick Hand Display", "90%"), ("Patrick Hand Body", "80%")):
+            faces = [f for f in re.findall(r"@font-face \{[^}]+\}", fonts) if f"font-family: '{fam}';" in f]
+            self.assertEqual(len(faces), 2, fam)  # latin and latin-ext
+            for f in faces:
+                self.assertIn(f"size-adjust: {adjust};", f)
+                self.assertIn("/assets/lovable/fonts/patrick-hand-400-latin", f)
+
+    def test_output_check_wants_the_new_preloads(self):
+        import check_output
+        self.assertEqual(check_output.FONT_PRELOADS, ("patrick-hand-400-latin.woff2", "courier-prime-400-latin.woff2"))
 
 
 if __name__ == "__main__":

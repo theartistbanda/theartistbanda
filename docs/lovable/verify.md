@@ -55,6 +55,18 @@ the Lovable app and cannot be removed without replacing its code.
 Paintings were measured on every page at seven screen sizes up to 3840x2160: each one is shown
 whole on large screens and drawn wider than the screen on phones, so none was cropped or shrunk.
 
+## Shared footer, phone header, Patrick Hand (19 Dec 2026)
+
+- axe-core (WCAG 2.2 AA tags): the 11 pages at 1440 and 390 wide, clean; the header with the phone
+  menu open, clean.
+- Footer text contrast against the painting's worst 2% of pixels: 4.86:1 or better on the homepage,
+  About and case studies at 320, 390, 1440 and 2560 wide (the same numbers on every page).
+- Header: Menu button below 400px (opens, closes on Escape with focus back on the button, on a tap
+  outside and on a link); one line with "DG" and no arrows from 400 to 760px; full name and arrows above.
+- No sideways scroll at 320 or 390; Aatmnirbhar's title fits 320 in Patrick Hand.
+- Safari's engine: same fonts and page heights as Chrome; the TaskGPT and LevelUp height differences
+  (up to 113px on a 62,000px page) are the same on the live site before this change.
+
 ## Not checked locally
 
 - Vercel redirects (`vercel.json`): check on the preview deployment.

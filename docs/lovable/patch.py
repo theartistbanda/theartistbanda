@@ -289,7 +289,7 @@ def patch_motion_toggle(work: Path) -> None:
 
 def patch_contact_anchor(work: Path) -> None:
     """/about#contact (the 16 TaskGPT product pages) and /#contact land on a contact block again."""
-    _edit(work / "src/components/PageFooter.tsx", lambda t: replace_once(
+    _edit(work / "src/components/PageFooter.tsx", lambda t: t if SITE_FOOTER in t else replace_once(
         t, '<div className="case-footer-contact">', '<div className="case-footer-contact" id="contact">',
         "src/components/PageFooter.tsx"))
     _edit(work / "src/components/Vista.tsx", lambda t: replace_once(
@@ -356,15 +356,16 @@ def patch_parked(work: Path) -> None:
 
 # Self-hosted fonts -----------------------------------------------------------
 
-PRELOAD_FONTS = ("reenie-beanie", "caveat", "courier-prime")
+PRELOAD_FONTS = ("patrick-hand", "courier-prime")  # Reenie Beanie: the homepage hero line only (patch_story)
 
 
 def patch_fonts(work: Path) -> None:
     """The four Lovable fonts come from /assets/lovable/fonts/ instead of Google Fonts.
 
     Google's stylesheet blocked the first paint by about 0.85 s on a phone. The @font-face rules
-    now ride in the app's own stylesheet, and the Latin files of the three fonts every page
-    uses are preloaded. Londrina Sketch loads only when something uses it, as before.
+    now ride in the app's own stylesheet, and the Latin files of the two fonts every page
+    uses are preloaded (Patrick Hand and Courier Prime). Londrina Sketch loads only when
+    something uses it, as before.
     """
     rel = "src/routes/__root.tsx"
     google = ('      { rel: "preconnect", href: "https://fonts.googleapis.com" },\n'
@@ -657,7 +658,7 @@ def patch_about_footer(work: Path) -> None:
             t,
             '    <PageFooter id="about-footer" currentPath="/about" backToTop="#about-main" />\n',
             '    <div className="case-ending about-ending">\n'
-            '      <img className="case-ending-art" src={painting.url} alt="" width={1536} height={2752} loading="eager" fetchPriority="low" decoding="async" aria-hidden="true" />\n'
+            '      <div className="case-ending-stage" aria-hidden="true"><img className="case-ending-art" src={painting.url} alt="" width={1536} height={2752} loading="eager" fetchPriority="low" decoding="async" /></div>\n'
             '      <section className="case-next" aria-label="Continue exploring"><Link to="/"><ArrowLeft size={18} aria-hidden="true" /> Back to the story</Link></section>\n'
             '      <PageFooter id="about-footer" currentPath="/about" backToTop="#about-main" />\n'
             '    </div>\n', rel)
@@ -677,7 +678,7 @@ def patch_mail_tabs(work: Path) -> None:
                        ("src/components/PageFooter.tsx", '<a className="case-email" '),
                        ("src/components/Vista.tsx", '<a className="contact-cta" '),
                        ("src/components/Vista.tsx", '<a className="contact-email" ')):
-        _edit(work / rel, lambda t, rel=rel, start=start: replace_once(
+        _edit(work / rel, lambda t, rel=rel, start=start: t if rel.endswith("PageFooter.tsx") and SITE_FOOTER in t else replace_once(
             t, f"{start}{MAILTO}>", f'{start}{MAILTO} target="_blank" rel="noreferrer">', rel))
 
 
@@ -703,18 +704,114 @@ def patch_copy_buttons(work: Path) -> None:
 
 
 def patch_story(work: Path) -> None:
-    """A light green layer over the painting in the story section; the story in Patrick Hand.
+    """A light green layer over the painting in the story section; the story upright and evenly spaced.
 
-    Patrick Hand is used only by the homepage story, so only the homepage preloads it.
+    Reenie Beanie is left only on the homepage hero line ("hey, you doing alright?"), so only
+    the homepage preloads it. Patrick Hand, everywhere else, is preloaded on every page.
     """
     rel = "src/routes/index.tsx"
     _edit(work / rel, lambda t: replace_once(
         t,
         '      { name: "twitter:card", content: "summary_large_image" },\n    ],\n  }),',
         '      { name: "twitter:card", content: "summary_large_image" },\n    ],\n'
-        '    links: [{ rel: "preload", href: "/assets/lovable/fonts/patrick-hand-400-latin.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" }],\n  }),',
+        '    links: [{ rel: "preload", href: "/assets/lovable/fonts/reenie-beanie-400-latin.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" }],\n  }),',
         rel))
     _append_css(work, "story.css")
+
+
+# Shared footer, phone header, Patrick Hand (Dipesh, 19 Dec 2026) -------------
+
+SITE_FOOTER = '<footer className="vista-footer">'
+_CONTACT = re.compile(r'\n[ \t]*<div className="case-footer-contact" id="contact">(.*?)</div>(?=\n)')
+
+
+def patch_site_footer(work: Path) -> None:
+    """Case studies and About end with the homepage footer: its markup, so its wash, ink, columns
+    and breakpoints are the homepage's own; patches/footer-art.css places the painting the same way.
+
+    Runs after the steps that add the contact anchor, the copy buttons and the new-tab email links;
+    those steps leave a footer that already has this markup alone.
+    """
+    rel = "src/components/PageFooter.tsx"
+
+    def fix(t: str) -> str:
+        if SITE_FOOTER in t:
+            return t
+        found = _CONTACT.search(t)
+        if not found:
+            raise PatchError(f"{rel}: contact block not found")
+        inner = found.group(1)
+        title = re.search(r"<h2>(.*?)</h2>", inner)
+        hello = re.search(r'<a className="case-hello" (.*?)</a>', inner)
+        lines = re.findall(r'<span className="contact-line">.*?</a></span>', inner)
+        if not title or not hello or len(lines) != 2:
+            raise PatchError(f"{rel}: contact block changed: {inner[:80]}")
+        cta = hello.group(1).replace("<ArrowUpRight size={24}", "<ArrowUpRight size={26}")
+        section = (
+            '\n          <section id="contact" className="vista-contact" aria-labelledby={`${id}-contact-title`}>\n'
+            f'            <h2 id={{`${{id}}-contact-title`}}>{title.group(1)}</h2>\n'
+            f'            <div className="contact-hello"><a className="contact-cta" {cta}</a><Football /></div>\n'
+            + "".join(f'            {line.replace("case-email", "contact-email")}\n' for line in lines)
+            + "          </section>")
+        t = t[:found.start()] + t[found.end():]
+        t = replace_once(t, COPY_IMPORT, COPY_IMPORT + '\nimport { Football } from "./Doodles";', rel)
+        t = replace_once(t, '<footer className="case-footer">', SITE_FOOTER, rel)
+        t = replace_once(t, '<div className="case-footer-columns">', '<div className="vista-shore">' + section, rel)
+        t = replace_once(t, '<nav className="footer-column" aria-labelledby={`${id}-menu-title`}>',
+                         '<nav className="footer-column footer-menu" aria-labelledby={`${id}-menu-title`}>', rel)
+        t = replace_once(t, 'className="footer-column case-footer-cases"', 'className="footer-column footer-cases"', rel)
+        return replace_once(t, '<div className="case-legals">', '<div className="footer-legals">', rel)
+    _edit(work / rel, fix)
+
+
+def patch_phone_header(work: Path) -> None:
+    """Phones: "DG" in place of the name and no arrows in the menu, so it keeps to one line.
+    Below 400px the four links don't fit one line at a readable size, so a Menu button opens them.
+    """
+    rel = "src/components/SiteHeader.tsx"
+
+    def fix(t: str) -> str:
+        if 'className="menu-toggle"' in t:
+            return t
+        t = replace_once(t, 'import { Link } from "@tanstack/react-router";\n',
+                         'import { Link } from "@tanstack/react-router";\nimport { useEffect, useRef, useState } from "react";\n', rel)
+        t = replace_once(
+            t,
+            'export function SiteHeader() {\n  return <header className="site-header page-width shared-header">\n',
+            'export function SiteHeader() {\n'
+            '  const [open, setOpen] = useState(false);\n'
+            '  const header = useRef<HTMLElement>(null);\n'
+            '  const toggle = useRef<HTMLButtonElement>(null);\n'
+            '  useEffect(() => {\n'
+            '    if (!open) return;\n'
+            '    const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") { setOpen(false); toggle.current?.focus(); } };\n'
+            '    const onPointer = (event: PointerEvent) => { if (!header.current?.contains(event.target as Node)) setOpen(false); };\n'
+            '    document.addEventListener("keydown", onKey);\n'
+            '    document.addEventListener("pointerdown", onPointer);\n'
+            '    return () => { document.removeEventListener("keydown", onKey); document.removeEventListener("pointerdown", onPointer); };\n'
+            '  }, [open]);\n'
+            '  return <header ref={header} className="site-header page-width shared-header" data-menu={open ? "open" : undefined}>\n',
+            rel)
+        t = replace_once(t, '<span className="identity-dot" aria-hidden="true" />Dipesh Gurav</Link>',
+                         '<span className="identity-dot" aria-hidden="true" /><span className="wordmark-short">DG</span><span className="wordmark-full">Dipesh Gurav</span></Link>\n'
+                         '    <button ref={toggle} type="button" className="menu-toggle" aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen((value) => !value)}>Menu</button>', rel)
+        return replace_once(t, '<nav aria-label="Main navigation">',
+                            '<nav id="site-nav" aria-label="Main navigation" onClick={() => setOpen(false)}>', rel)
+    _edit(work / rel, fix)
+    test = "src/test/site-header.test.tsx"
+    if (work / test).exists():  # the link's name is "DG Dipesh Gurav" where no stylesheet hides the initials
+        _edit(work / test, lambda t: t.replace('{ name: "Dipesh Gurav" }', "{ name: /Dipesh Gurav/ }"))
+    _append_css(work, "header.css")
+
+
+def patch_hand_font(work: Path) -> None:
+    """Patrick Hand in place of Caveat and Reenie Beanie everywhere, except the homepage hero line.
+
+    Two size-matched faces of the same file (patches/fonts.css): "Patrick Hand Body" at 80% stands
+    in for Caveat (the size Dipesh approved for the story) and "Patrick Hand Display" at 90% for
+    Reenie Beanie, so Lovable's font sizes and line breaks carry over.
+    """
+    _append_css(work, "hand.css")
 
 
 # Later tasks register more steps here.
@@ -737,6 +834,9 @@ EXTRA_STEPS: list = [
     ("copy buttons", patch_copy_buttons),
     ("mail in a new tab", patch_mail_tabs),
     ("story wash", patch_story),
+    ("site footer", patch_site_footer),
+    ("phone header", patch_phone_header),
+    ("hand font", patch_hand_font),
     ("type scale", patch_type),
 ]
 

@@ -1,0 +1,7 @@
+/* Patrick Hand everywhere in place of Caveat and Reenie Beanie (Dipesh, 19 Dec 2026), except the
+   homepage hero line "hey, you doing alright?", which keeps Reenie Beanie. Both faces are Patrick
+   Hand, size-matched in fonts.css, so Lovable's sizes and line breaks carry over. Body text sits
+   upright with no added spacing: it read as scattered. */
+:root { --font-hand: "Patrick Hand Display", "Bradley Hand", cursive; --font-hand-body: "Patrick Hand Body", "Bradley Hand", cursive; }
+.balcony-line { font-family: "Reenie Beanie", "Bradley Hand", cursive; }
+.story-entry p, .story-outro > p, .float-note p, .about-story p, .about-postcard-note p { letter-spacing: 0; word-spacing: 0; }
