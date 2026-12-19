@@ -1,0 +1,40 @@
+# Current tasks
+- [x] Edit the supplied travel portrait, preserve and align its quote, and pair the personal story with it as a bottom-of-About postcard instead of an ID card.
+- [x] Correct About: full default footer with phone number, visible mountain painting, six-belief grid, aligned facts, and paired Aatmnirbhar mark layout; checked at desktop, preview and phone sizes.
+- [x] Add sourced About content without the excluded sections, match the home painting, add About navigation and footer links, and show the contact number; desktop and phone checks passed.
+- [x] Move the Maestro colour blend behind Back and Next, remove the empty band before the footer, and restore original bottom-link spacing; retain quiet stream sound and leave home unchanged.
+- [x] Add the full Menu, Case Studies and contact footer to Maestro, with a seamless colour transition; keep the approved home unchanged.
+- [x] Build and check the Maestro case-study pilot with sourced content, matching colours, readable copy, chapter navigation, image expansion and the original walkthrough; leave the home untouched.
+- [x] Migrate the remaining eleven linked case studies with sourced copy and images, match the clean About footer, and check all pages.
+- [x] Make every case-study link open locally in the same window from home, About and footers.
+- [x] Connect Maestro from the story, touch preview and footer, and verify new-tab opening and direct refresh.
+- [x] Recreate the scene artwork from the Idea.pdf references (balcony, underwater frog, call centre sketch, design sketch, river footer).
+- [x] Build the illustrated story: balcony opening, frog and handwritten copy on first scroll, river footer; career history and project cards stay below the story.
+- [x] Project names show their preview in place of the sketch when pointed at; click opens the case study; on phones tap previews and a separate link opens it.
+- [x] Add user-controlled water sound and check desktop and phone.
+- [x] Hide the career history and project cards for now.
+- [x] One colour theme from the river painting across hero, story, frog and footer, blending seamlessly; minimal story illustrations; water sound on by default at 30%.
+- [ ] Rework the career history and project cards section (waiting on the user's direction).
+- [x] Leaf-stem label, sleeping frog, no availability line, designer sketch, new story heading.
+- [x] Living scene: swaying hero leaves, flying birds and moving water in the footer.
+- [x] Story illustrations: minimal pen line on green wash, retaining the meaningful objects.
+- [x] Story heading: "a little about me" in the handwritten font, larger and bolder.
+- [x] Frog artwork: visibly closed eyes and a resting pose on the lily pad, with the existing "Zzz…".
+- [x] Restore the original subtitle: "a lot about the people I design for".
+- [x] Use the exact selected pen-on-green-wash drawings, with transparent surroundings instead of pale image rectangles.
+- [x] Replace rocking water and expanding rings with a directional stream current and irregular bubbling ambience, retaining the on/off control.
+- [x] Make water sound quieter at the opening (7%) and gradually louder toward the river footer (30%), with smooth volume transitions; desktop, phone and volume tests passed.
+- [x] Tuck small illustrations into alternating lower paragraph corners, remove their default captions, and align contact details below the story's Say hi with matching fonts; desktop, current preview size and phone checks passed.
+- [x] Fix the third illustration's text spacing; all three illustrations have no overlapping letters at desktop, current preview and phone sizes.
+- [x] Sound that comes from the footer stream (barely audible and muffled at the hero, rising evenly to a clear 30% at the footer), only branch-tip leaves fluttering, simpler handwriting (Caveat) for body copy; desktop, preview size and phone checks passed.
+- [x] Keep one Say hi in the contact area, with the email directly underneath it; preview, desktop and phone checks passed.
+
+- [x] Restore the awake, silent frog; remove the moving car and three paragraph illustrations.
+- [ ] Revisit paragraph illustrations (waiting on the user’s direction).
+- [x] Floating version of the story section (notes, numbers, project cards, interests around the heading), earlier version kept.
+- [x] Rebuild the floating story as a full-width Umi-style constellation around the central heading, without the frog panel; preview, desktop and phone checks passed.
+- [x] Match the floating card arrangement to Container.pdf; preview, desktop and phone spacing checks passed.
+- [x] Painting version from the user’s page mock-up: written story over the river-and-mountains painting running into the footer, contact inside the footer scene, with interactions and small animations; earlier versions kept; preview size, desktop and phone checks passed.
+- [x] Bring the cottage into the footer scene behind the contact block, and reduce the footer height; preview, desktop and phone checks passed.
+- [x] Add Menu, two-column Case Studies and Legals footer columns; every case study opens in a new tab; desktop, tablet and phone checks passed.
+- [x] Open the migrated Maestro case study in the same window from the story and footer, keeping every other case study in a new tab; link tests and preview clicks passed.
