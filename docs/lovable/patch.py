@@ -824,6 +824,9 @@ def patch_hand_font(work: Path) -> None:
 # About, story and image viewer (Dipesh, 19 Dec 2026) --------------------------
 
 ABOUT_DESCRIPTION = "Dipesh Gurav, Lead Product Designer in London: 12 years in design, enterprise AI tools for around 35,000 people a day and YourHour (1M+ downloads)."
+NOTABLE_FIRST = ("TaskUs product suite: around 35,000 people a day across 14 countries",
+                 "Scaled the TaskUs global design system, and built TaskGPT’s from scratch with token architecture")
+NOTABLE_LAST = "Nearly 400 customer survey replies for EarlyFoods problem discovery"
 NEW_SKILLS = [
     "User Experience Design", "User Interface Design", "Wireframing", "Prototyping", "Rapid Prototyping", "MCPs",
     "Claude Code", "Design in Code", "Design Engineering", "AI Augmentation", "Empathy Maps", "Behaviour Maps",
@@ -849,11 +852,22 @@ def patch_about_edits(work: Path) -> None:
         t = re.sub(r'\n[ \t]*<section className="about-proud".*?</section>(?=\n)', "", t, count=1)
         t = t.replace('import { ArrowUpRight } from "lucide-react";\n', "")
         t = t.replace('import { ProjectLink } from "@/components/ProjectLink";\n', "")
-        t = _swap(t, "<li>Aatmnirbhar Bharat mark, used on Indian-made goods</li>", "",
-                  lambda s: "Aatmnirbhar" not in s, rel)
+        # Notable (Dipesh, 19 Dec 2026): the suite's reach (rule 7), the design system as he describes it
+        # (rule 12), and EarlyFoods' survey replies, never interviews (rule 8).
+        t = _swap(t, "<li>Aatmnirbhar Bharat mark, used on Indian-made goods</li>", "".join(f"<li>{s}</li>" for s in NOTABLE_FIRST),
+                  lambda s: NOTABLE_FIRST[0] in s, rel)
+        t = replace_once(t, "<li>300+ research sessions on YourHour</li>",
+                         f"<li>300+ research sessions on YourHour</li><li>{NOTABLE_LAST}</li>", rel)
         t = _swap(t, '"Figma", "Motion", ', '"Figma", "Motion Design", ', lambda s: '"Motion Design"' in s, rel)
         added = "".join(f", {json.dumps(s)}" for s in NEW_SKILLS)
         t = replace_once(t, '"Product Strategy"].map(', '"Product Strategy"' + added + "].map(", rel)
+        # Skills get a full-width row under the three facts, collapsed, as one line of words (patches/about-facts.css).
+        skills = re.search(r'<ul className="about-skills">\{\[(.*?)\]\.map\(', t)
+        count = len(json.loads("[" + skills.group(1) + "]"))
+        t = replace_once(t, '<section><h2>Skills · Tools</h2><ul className="about-skills">{[',
+                         '<section className="about-skills-row" aria-labelledby="skills-title"><h2 id="skills-title">Skills · Tools</h2>'
+                         f'<details className="about-skills-more"><summary>Show all {count} skills and tools</summary><ul className="about-skills">{{[', rel)
+        t = replace_once(t, "].map(s=><li key={s}>{s}</li>)}</ul></section>", "].map(s=><li key={s}>{s}</li>)}</ul></details></section>", rel)
         old = 'const description = "The person behind the work: twelve years in design, six operating principles and a mark India picked up.";'
         return replace_once(t, old, f"const description = {json.dumps(ABOUT_DESCRIPTION)};", rel)
     _edit(work / rel, fix)
@@ -863,6 +877,7 @@ def patch_about_edits(work: Path) -> None:
     for gone in ("principles-title", "about-proud", "Aatmnirbhar"):
         if gone in (work / rel).read_text():
             raise PatchError(f"{rel}: {gone} still on the page")
+    _append_css(work, "about-facts.css")
 
 
 def patch_story_tweaks(work: Path) -> None:

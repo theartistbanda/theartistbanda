@@ -735,6 +735,20 @@ class AboutEditsTest(unittest.TestCase):
                 self.assertIn(f'"{skill}"', page, skill)
             self.assertNotIn('"Motion",', page)
             self.assertEqual(page.count('"Cross-cultural"'), 1)
+            # Notable (Dipesh, 19 Dec 2026): rules 7, 8 and 12 wording, each line once.
+            for line in ("<li>TaskUs product suite: around 35,000 people a day across 14 countries</li>",
+                         "<li>Scaled the TaskUs global design system, and built TaskGPT’s from scratch with token architecture</li>",
+                         "<li>Nearly 400 customer survey replies for EarlyFoods problem discovery</li>"):
+                self.assertEqual(page.count(line), 1, line)
+            # Availability, Experience and Notable in one row; skills full width, collapsed, separated by dots.
+            self.assertEqual(page.count('<section className="about-skills-row" aria-labelledby="skills-title">'), 1)
+            self.assertEqual(page.count('<details className="about-skills-more"><summary>Show all 79 skills and tools</summary>'), 1)
+            self.assertIn("</ul></details></section>", page)
+            css = (w / "src/styles.css").read_text()
+            facts = (Path(patch.__file__).resolve().parent / "patches/about-facts.css").read_text()
+            self.assertEqual(css.count(facts), 1)
+            self.assertIn("grid-column: 1 / -1", facts)
+            self.assertIn("repeat(3, minmax(0, 1fr))", facts)
             self.assertIn(("about edits", patch.patch_about_edits), patch.EXTRA_STEPS)
 
 

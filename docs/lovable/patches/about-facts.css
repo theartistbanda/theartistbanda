@@ -1,0 +1,13 @@
+/* About (Dipesh, 19 Dec 2026): Availability, Experience and Notable side by side; Skills and tools
+   in their own full-width row, collapsed, as one run of words between dots, instead of a long list. */
+.about-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.25rem 2.5rem; }
+.about-facts .about-skills-row { grid-column: 1 / -1; }
+.about-skills-more summary { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; font: 0.875rem/1.8 var(--font-body); text-decoration: underline; text-underline-offset: 0.2em; }
+.about-skills-more summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+.about-skills-more[open] summary { margin-bottom: 0.5rem; }
+.about-facts .about-skills { display: block; }
+.about-facts .about-skills li { display: inline-block; max-width: 100%; margin: 0 0.5rem 0 0; }
+.about-facts .about-skills li:not(:last-child)::after { content: "\00b7"; margin-left: 0.5rem; }
+@media (max-width: 760px) {
+  .about-facts { grid-template-columns: minmax(0, 1fr); }
+}
