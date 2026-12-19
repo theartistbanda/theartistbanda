@@ -140,5 +140,17 @@ class TaskgptAndMotionTest(unittest.TestCase):
             self.assertEqual(before, {q: q.read_bytes() for q in w.rglob("*") if q.is_file()})
 
 
+class ViteConfigTest(unittest.TestCase):
+    def test_assets_dir_is_lovable(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Path(tmp)
+            shutil.copy(Path(__file__).resolve().parent / "app/vite.config.ts", w / "vite.config.ts")
+            patch.patch_vite_config(w)
+            patch.patch_vite_config(w)
+            text = (w / "vite.config.ts").read_text()
+            self.assertEqual(text.count('vite: { build: { assetsDir: "_lovable" } },'), 1)
+            self.assertIn('export default defineConfig({\n  vite: { build: { assetsDir: "_lovable" } },', text)
+
+
 if __name__ == "__main__":
     unittest.main()

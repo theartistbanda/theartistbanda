@@ -1,0 +1,71 @@
+import sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_output as co
+
+FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Londrina+Sketch&amp;family=Reenie+Beanie&amp;family=Caveat:wght@400;500&amp;family=Courier+Prime&amp;display=swap"/>'
+GOOD = f"""<!DOCTYPE html><html lang="en"><head><title>LevelUp case study | Dipesh Gurav</title>
+<meta name="description" content="A game that runs on business logic."/>
+<link rel="canonical" href="https://dipeshgurav.com/case-levelup"/>
+<meta property="og:image" content="https://dipeshgurav.com/assets/levelup-dashboard-1.jpg"/>
+{FONTS}<link rel="stylesheet" href="/_lovable/styles-x.css"/></head>
+<body><main><h1>LevelUp</h1><p>Work that plays like a game, launched in January 2024.</p>
+<img src="/assets/lovable/levelup-cover.webp" alt="Cover"/></main>
+<script type="module" async="" src="/_lovable/index-x.js"></script></body></html>"""
+EXISTS = {"/assets/lovable/levelup-cover.webp", "/_lovable/styles-x.css", "/_lovable/index-x.js",
+          "/assets/levelup-dashboard-1.jpg"}
+
+
+def check(html, path="/case-levelup"):
+    return co.check_page(html, path, lambda p: p in EXISTS)
+
+
+class CheckPageTest(unittest.TestCase):
+    def test_good_page_passes(self):
+        self.assertEqual(check(GOOD), [])
+
+    def test_missing_title(self):
+        self.assertIn("no <title>", check(GOOD.replace("<title>LevelUp case study | Dipesh Gurav</title>", "")))
+
+    def test_missing_description(self):
+        self.assertIn("no meta description", check(GOOD.replace('<meta name="description" content="A game that runs on business logic."/>', "")))
+
+    def test_missing_canonical(self):
+        self.assertIn("no canonical", check(GOOD.replace('rel="canonical"', 'rel="x"')))
+
+    def test_missing_og_image(self):
+        self.assertIn("no og:image", check(GOOD.replace('property="og:image"', 'property="og:x"')))
+
+    def test_em_dash_found_in_text_and_attributes(self):
+        self.assertIn("em dash", " ".join(check(GOOD.replace("Work that", "Work — that"))))
+        self.assertIn("em dash", " ".join(check(GOOD.replace('alt="Cover"', 'alt="A — B"'))))
+
+    def test_each_font_required(self):
+        for font in ("Caveat", "Reenie+Beanie", "Londrina+Sketch", "Courier+Prime"):
+            self.assertIn(f"font missing: {font}", check(GOOD.replace(font, "Nope")))
+
+    def test_no_hydration_script(self):
+        self.assertIn("no app script in /_lovable/", check(GOOD.replace("/_lovable/index-x.js", "/other.js")))
+
+    def test_lovable_host_paths_rejected(self):
+        self.assertIn("Lovable server path: /__l5e/assets-v1/a/b.webp", check(GOOD.replace("/assets/lovable/levelup-cover.webp", "/__l5e/assets-v1/a/b.webp")))
+
+    def test_missing_local_file(self):
+        self.assertIn("missing file: /assets/lovable/gone.webp", check(GOOD.replace("levelup-cover.webp", "gone.webp")))
+
+    def test_retired_claims(self):
+        cases = {"Nottingham": "Nottingham", "9 years": "9 years", "11 years": "11 years", "12+ years": "12+",
+                 "WCAG 2.1": "WCAG 2.1", "used by millions": "millions", "Full right to work": "Full right to work",
+                 "Pandeya": "Pandeya"}
+        for text, term in cases.items():
+            self.assertIn(f"retired claim: {term}", check(GOOD.replace("Work that", text + " Work that")))
+
+    def test_page_specific_rules(self):
+        self.assertIn("retired claim: 40%", " ".join(check(GOOD.replace("Work that", "40% more Work that"))))
+        self.assertEqual(check(GOOD.replace("Work that", "odds of 40% Work that"), "/case-pattern-desk"), [])
+        self.assertIn("retired claim: overnight", " ".join(check(GOOD.replace("Work that", "overnight Work that"))))
+        self.assertEqual(check(GOOD.replace("Work that", "could change overnight Work that"), "/case-taskgpt-full"), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

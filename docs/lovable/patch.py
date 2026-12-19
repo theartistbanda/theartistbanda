@@ -228,8 +228,18 @@ def patch_motion_toggle(work: Path) -> None:
     _edit(css, lambda t: t if extra in t else t + extra)
 
 
+# Build output ---------------------------------------------------------------
+
+def patch_vite_config(work: Path) -> None:
+    """App scripts and styles go to /_lovable/, so they never mix with the site's /assets/ images."""
+    _edit(work / "vite.config.ts", lambda t: replace_once(
+        t, "export default defineConfig({\n",
+        'export default defineConfig({\n  vite: { build: { assetsDir: "_lovable" } },\n', "vite.config.ts"))
+
+
 # Later tasks register more steps here.
 EXTRA_STEPS: list = [
+    ("vite assets dir", patch_vite_config),
     ("taskgpt product links", patch_taskgpt_links),
     ("motion pause", patch_motion_toggle),
 ]

@@ -1,0 +1,38 @@
+import sys, unittest
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prerender as pr
+
+PAGE = ('<html><head><title>T</title><meta name="description" content="Lovable words"/>'
+        '<meta property="og:image" content="/assets/levelup-hero-poster.webp"/>'
+        '<meta name="twitter:image" content="/assets/levelup-hero-poster.webp"/></head><body></body></html>')
+ENTRY = {"canonical": "https://dipeshgurav.com/case-levelup", "description": "Today's words & more",
+         "og_image": "https://dipeshgurav.com/assets/levelup-dashboard-1.jpg",
+         "jsonld": ['{"@context": "https://schema.org", "@type": "CreativeWork"}']}
+
+
+class InjectSeoTest(unittest.TestCase):
+    def test_routes_cover_the_14_pages(self):
+        self.assertEqual(len(pr.ROUTES), 14)
+        self.assertEqual(pr.ROUTES["/"], "index.html")
+        self.assertEqual(pr.ROUTES["/about"], "about.html")
+        self.assertEqual(pr.ROUTES["/case-taskgpt-full"], "case-taskgpt-full.html")
+
+    def test_inject_seo(self):
+        out = pr.inject_seo(PAGE, ENTRY)
+        self.assertIn('<link rel="canonical" href="https://dipeshgurav.com/case-levelup"/>', out)
+        self.assertIn('<meta property="og:url" content="https://dipeshgurav.com/case-levelup"/>', out)
+        self.assertEqual(out.count('property="og:image"'), 1)
+        self.assertIn('<meta property="og:image" content="https://dipeshgurav.com/assets/levelup-dashboard-1.jpg"/>', out)
+        self.assertEqual(out.count('name="twitter:image"'), 1)
+        self.assertIn('<meta name="description" content="Today&#x27;s words &amp; more"/>', out)
+        self.assertNotIn("Lovable words", out)
+        self.assertIn('<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork"}</script></head>', out)
+
+    def test_inject_seo_twice_is_stable(self):
+        once = pr.inject_seo(PAGE, ENTRY)
+        self.assertEqual(pr.inject_seo(once, ENTRY), once)
+
+
+if __name__ == "__main__":
+    unittest.main()

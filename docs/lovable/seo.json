@@ -1,0 +1,126 @@
+{
+  "/": {
+    "file": "index.html",
+    "canonical": "https://dipeshgurav.com/",
+    "description": "Dipesh Gurav is a Lead Product Designer with 12 years of experience. Founding designer of enterprise AI tools used by around 35,000 people a day, designer of YourHour (over a million downloads) and the Aatmnirbhar Bharat mark. London, UK.",
+    "og_image": "https://dipeshgurav.com/assets/og-card.png",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Person\",\n  \"name\": \"Dipesh Gurav\",\n  \"alternateName\": \"The Artist Banda\",\n  \"jobTitle\": \"Lead Product Designer\",\n  \"description\": \"Lead Product Designer with 12 years of experience. Founding designer of enterprise AI tools at TaskUs used by around 35,000 people a day across 14 countries, designer of YourHour (over a million downloads in 22 languages) and the Aatmnirbhar Bharat mark. Specialises in behavioural UX, AI interfaces, design systems and RTL-first design.\",\n  \"url\": \"https://dipeshgurav.com\",\n  \"image\": \"https://dipeshgurav.com/assets/og-card.png\",\n  \"email\": \"contact@dipeshgurav.com\",\n  \"address\": {\n    \"@type\": \"PostalAddress\",\n    \"addressLocality\": \"London\",\n    \"addressCountry\": \"GB\"\n  },\n  \"knowsAbout\": [\n    \"UX Design\",\n    \"UI Design\",\n    \"Product Design\",\n    \"User Research\",\n    \"Behavioural Psychology\",\n    \"Design Systems\",\n    \"Mobile Design\",\n    \"E-commerce Design\",\n    \"Accessibility\",\n    \"Figma\",\n    \"Interaction Design\",\n    \"Usability Testing\",\n    \"Generative AI Tools\",\n    \"AI-Augmented Design\",\n    \"Enterprise AI Interfaces\",\n    \"Gamification\",\n    \"Behavioural Design\",\n    \"A/B Testing\",\n    \"Experimentation\",\n    \"Digital Health\",\n    \"HealthTech\",\n    \"Conversion Rate Optimisation\",\n    \"Accessibility (WCAG 2.2 AA)\",\n    \"RTL-first Design\"\n  ],\n  \"sameAs\": [\n    \"https://www.linkedin.com/in/dipeshgurav-design/\",\n    \"https://dribbble.com/dipeshgurav9\",\n    \"https://www.behance.net/dipesh_gurav\"\n  ],\n  \"hasOccupation\": {\n    \"@type\": \"Occupation\",\n    \"name\": \"Lead Product Designer\",\n    \"occupationLocation\": {\n      \"@type\": \"Country\",\n      \"name\": \"United Kingdom\"\n    },\n    \"skills\": \"UX Design, UI Design, Product Design, Design Systems, User Research, Figma, Behavioural Design, Mobile Design, Generative AI Tools, A/B Testing, Experimentation, Digital Health, HealthTech, Conversion Rate Optimisation\"\n  }\n}",
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"WebSite\",\n  \"name\": \"Dipesh Gurav | Portfolio\",\n  \"url\": \"https://dipeshgurav.com\",\n  \"description\": \"Portfolio of Dipesh Gurav, Lead Product Designer with 12 years of experience.\",\n  \"author\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"alternateName\": \"The Artist Banda\"\n  }\n}",
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"ProfilePage\",\n  \"mainEntity\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"alternateName\": \"The Artist Banda\",\n    \"jobTitle\": \"Lead Product Designer\",\n    \"description\": \"Lead UX/UI Product Designer with 12 years of experience.\"\n  }\n}"
+    ]
+  },
+  "/about": {
+    "file": "about.html",
+    "canonical": "https://dipeshgurav.com/about",
+    "description": "Dipesh Gurav, product designer in London, UK: 12 years in numbers, six beliefs behind every design call, the person behind the work, and how to reach him.",
+    "og_image": "https://dipeshgurav.com/assets/og-card.png",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"AboutPage\",\n  \"name\": \"About Dipesh Gurav\",\n  \"url\": \"https://dipeshgurav.com/about\",\n  \"mainEntity\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"alternateName\": \"The Artist Banda\",\n    \"url\": \"https://dipeshgurav.com\"\n  }\n}"
+    ]
+  },
+  "/case-maestro": {
+    "file": "case-maestro.html",
+    "canonical": "https://dipeshgurav.com/case-maestro",
+    "description": "How Dipesh Gurav designed Maestro, a TaskUs AI assistant in Google Chat that brings team leads their numbers, causes and next steps.",
+    "og_image": "https://dipeshgurav.com/assets/maestro-brief-1.jpg",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"CreativeWork\",\n  \"name\": \"Maestro case study: your team's numbers, in the chat you already use\",\n  \"description\": \"How Dipesh Gurav designed Maestro, a TaskUs AI assistant in Google Chat that brings team leads their numbers, causes and next steps.\",\n  \"url\": \"https://dipeshgurav.com/case-maestro\",\n  \"image\": \"https://dipeshgurav.com/assets/maestro-brief-1.jpg\",\n  \"author\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"url\": \"https://dipeshgurav.com\",\n    \"jobTitle\": \"Lead Product Designer\"\n  },\n  \"creator\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\"\n  }\n}"
+    ]
+  },
+  "/case-evaluateus": {
+    "file": "case-evaluateus.html",
+    "canonical": "https://dipeshgurav.com/case-evaluateus",
+    "description": "How Dipesh Gurav designed EvaluateUs, a TaskUs AI assessment platform that grew from typed questions to AI customers on mock calls.",
+    "og_image": "https://dipeshgurav.com/assets/evaluateus-dashboard-1.jpg",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"CreativeWork\",\n  \"name\": \"EvaluateUs case study: from typed questions to a live AI customer\",\n  \"description\": \"How Dipesh Gurav designed EvaluateUs, a TaskUs AI assessment platform that grew from typed questions to AI customers on mock calls.\",\n  \"url\": \"https://dipeshgurav.com/case-evaluateus\",\n  \"image\": \"https://dipeshgurav.com/assets/evaluateus-dashboard-1.jpg\",\n  \"author\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"url\": \"https://dipeshgurav.com\",\n    \"jobTitle\": \"Lead Product Designer\"\n  },\n  \"creator\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\"\n  }\n}"
+    ]
+  },
+  "/case-levelup": {
+    "file": "case-levelup.html",
+    "canonical": "https://dipeshgurav.com/case-levelup",
+    "description": "How Dipesh Gurav designed LevelUp, TaskUs's gamification platform with animated 3D characters, presented at AWS Summit London 2025.",
+    "og_image": "https://dipeshgurav.com/assets/levelup-dashboard-1.jpg",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"CreativeWork\",\n  \"name\": \"LevelUp case study: a game that runs on business logic\",\n  \"description\": \"How Dipesh Gurav designed LevelUp, TaskUs's gamification platform with animated 3D characters, presented at AWS Summit London 2025.\",\n  \"url\": \"https://dipeshgurav.com/case-levelup\",\n  \"image\": \"https://dipeshgurav.com/assets/levelup-dashboard-1.jpg\",\n  \"author\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"url\": \"https://dipeshgurav.com\",\n    \"jobTitle\": \"Lead Product Designer\"\n  },\n  \"creator\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\"\n  }\n}"
+    ]
+  },
+  "/case-taskgpt-full": {
+    "file": "case-taskgpt-full.html",
+    "canonical": "https://dipeshgurav.com/case-taskgpt-full",
+    "description": "The full TaskGPT case study: an enterprise AI suite for agents on live customer calls, from research to developer handover. By Dipesh Gurav.",
+    "og_image": "https://dipeshgurav.com/assets/taskgpt-hub-og.jpg",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"CreativeWork\",\n  \"name\": \"TaskGPT · Full Case Study\",\n  \"description\": \"The full TaskGPT case study: an enterprise AI suite for agents on live customer calls, from research to developer handover. By Dipesh Gurav.\",\n  \"url\": \"https://dipeshgurav.com/case-taskgpt-full\",\n  \"image\": \"https://dipeshgurav.com/assets/taskgpt-hub-og.jpg\",\n  \"author\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"url\": \"https://dipeshgurav.com\",\n    \"jobTitle\": \"Lead Product Designer\"\n  },\n  \"creator\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\"\n  },\n  \"isPartOf\": {\n    \"@type\": \"CreativeWork\",\n    \"name\": \"TaskGPT\",\n    \"url\": \"https://dipeshgurav.com/case-taskgpt-full\"\n  }\n}"
+    ]
+  },
+  "/case-yourhour": {
+    "file": "case-yourhour.html",
+    "canonical": "https://dipeshgurav.com/case-yourhour",
+    "description": "How Dipesh Gurav designed YourHour, a digital wellbeing app with 1M+ downloads across 22 languages. Behavioural UX, compassionate design.",
+    "og_image": "https://dipeshgurav.com/assets/yourhour-cover.jpg",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"CreativeWork\",\n  \"name\": \"YourHour: Digital Wellbeing App\",\n  \"description\": \"UX/UI case study by Dipesh Gurav for YourHour, a digital wellbeing app with 1M+ downloads across 22 languages. Focus: behavioural psychology, accessibility, compassionate design.\",\n  \"url\": \"https://dipeshgurav.com/case-yourhour\",\n  \"image\": \"https://dipeshgurav.com/assets/yourhour-cover.webp\",\n  \"author\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"alternateName\": \"The Artist Banda\",\n    \"url\": \"https://dipeshgurav.com\",\n    \"jobTitle\": \"Product Designer\"\n  },\n  \"creator\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"alternateName\": \"The Artist Banda\"\n  }\n}"
+    ]
+  },
+  "/case-jego": {
+    "file": "case-jego.html",
+    "canonical": "https://dipeshgurav.com/case-jego",
+    "description": "How Dipesh Gurav designed JEGO, a wellbeing streaming platform for Gulf users. RTL-first, culturally nuanced UX for the UAE market.",
+    "og_image": "https://dipeshgurav.com/assets/jego-cover.jpg",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"CreativeWork\",\n  \"name\": \"JEGO: Gulf Region Mentorship Platform\",\n  \"description\": \"UX/UI case study by Dipesh Gurav for JEGO, a mentorship platform designed for Arabic and English-speaking markets in the Gulf region.\",\n  \"url\": \"https://dipeshgurav.com/case-jego\",\n  \"image\": \"https://dipeshgurav.com/assets/jego-cover.webp\",\n  \"author\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"alternateName\": \"The Artist Banda\",\n    \"url\": \"https://dipeshgurav.com\",\n    \"jobTitle\": \"Product Designer\"\n  },\n  \"creator\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"alternateName\": \"The Artist Banda\"\n  }\n}"
+    ]
+  },
+  "/case-earlyfoods": {
+    "file": "case-earlyfoods.html",
+    "canonical": "https://dipeshgurav.com/case-earlyfoods",
+    "description": "How Dipesh Gurav designed EarlyFoods, a premium organic baby food brand. Earning parent trust through emotional UX, not conversion tactics.",
+    "og_image": "https://dipeshgurav.com/assets/earlyfoods-cover.jpg",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"CreativeWork\",\n  \"name\": \"EarlyFoods: Organic Baby Food E-commerce\",\n  \"description\": \"UX/UI case study by Dipesh Gurav for EarlyFoods, an e-commerce platform for organic baby food focused on parental trust and conversion design.\",\n  \"url\": \"https://dipeshgurav.com/case-earlyfoods\",\n  \"image\": \"https://dipeshgurav.com/assets/earlyfoods-cover.webp\",\n  \"author\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"alternateName\": \"The Artist Banda\",\n    \"url\": \"https://dipeshgurav.com\",\n    \"jobTitle\": \"Product Designer\"\n  },\n  \"creator\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"alternateName\": \"The Artist Banda\"\n  }\n}"
+    ]
+  },
+  "/case-job-desk": {
+    "file": "case-job-desk.html",
+    "canonical": "https://dipeshgurav.com/case-job-desk",
+    "description": "How Dipesh Gurav designed and built Job Desk, a job search desk with four AI agents that prepare everything and never press submit.",
+    "og_image": "https://dipeshgurav.com/assets/jobdesk-leads-1.jpg",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"CreativeWork\",\n  \"name\": \"Job Desk case study: four agents do the legwork, I make the calls\",\n  \"description\": \"How Dipesh Gurav designed and built Job Desk, a job search desk with four AI agents that prepare everything and never press submit.\",\n  \"url\": \"https://dipeshgurav.com/case-job-desk\",\n  \"image\": \"https://dipeshgurav.com/assets/jobdesk-leads-1.jpg\",\n  \"author\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"url\": \"https://dipeshgurav.com\",\n    \"jobTitle\": \"Lead Product Designer\"\n  },\n  \"creator\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\"\n  }\n}"
+    ]
+  },
+  "/case-pattern-desk": {
+    "file": "case-pattern-desk.html",
+    "canonical": "https://dipeshgurav.com/case-pattern-desk",
+    "description": "How Dipesh Gurav designed and built Pattern Desk, a live market board with AI research agents that grades its own calls in the open.",
+    "og_image": "https://dipeshgurav.com/assets/patterndesk-desk-1.jpg",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"CreativeWork\",\n  \"name\": \"Pattern Desk case study: a trading desk that shows its working\",\n  \"description\": \"How Dipesh Gurav designed and built Pattern Desk, a live market board with AI research agents that grades its own calls in the open.\",\n  \"url\": \"https://dipeshgurav.com/case-pattern-desk\",\n  \"image\": \"https://dipeshgurav.com/assets/patterndesk-desk-1.jpg\",\n  \"author\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"url\": \"https://dipeshgurav.com\",\n    \"jobTitle\": \"Lead Product Designer\"\n  },\n  \"creator\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\"\n  }\n}"
+    ]
+  },
+  "/case-job-app-assistant": {
+    "file": "case-job-app-assistant.html",
+    "canonical": "https://dipeshgurav.com/case-job-app-assistant",
+    "description": "Job App Assistant: a working AI web application designed, coded, and deployed in a single session by Dipesh Gurav. Node.js, Claude API, live on Render.",
+    "og_image": "https://dipeshgurav.com/assets/jaa-cover.jpg",
+    "jsonld": []
+  },
+  "/case-repos-pay": {
+    "file": "case-repos-pay.html",
+    "canonical": "https://dipeshgurav.com/case-repos-pay",
+    "description": "How Dipesh Gurav designed Repos Pay, diesel on credit for Repos Energy, across customer, partner and admin apps, with trust on both sides.",
+    "og_image": "https://dipeshgurav.com/assets/repos-pay-hero-1.jpg",
+    "jsonld": [
+      "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"CreativeWork\",\n  \"name\": \"Repos Pay case study: diesel on credit, with trust on both sides\",\n  \"description\": \"How Dipesh Gurav designed Repos Pay, diesel on credit for Repos Energy, across customer, partner and admin apps, with trust on both sides.\",\n  \"url\": \"https://dipeshgurav.com/case-repos-pay\",\n  \"image\": \"https://dipeshgurav.com/assets/repos-pay-hero-1.jpg\",\n  \"author\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"url\": \"https://dipeshgurav.com\",\n    \"jobTitle\": \"Lead Product Designer\"\n  },\n  \"creator\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\"\n  }\n}"
+    ]
+  },
+  "/case-aatmnirbhar": {
+    "file": "case-aatmnirbhar.html",
+    "canonical": "https://dipeshgurav.com/case-aatmnirbhar",
+    "description": "How Dipesh Gurav designed the Aatmnirbhar Bharat mark, an entry to an open MyGov competition that was taken up by the PM SVANidhi scheme and used by manufacturers marking Indian-made goods.",
+    "og_image": "https://dipeshgurav.com/assets/aatmnirbhar-cover.jpg",
+    "jsonld": []
+  }
+}
