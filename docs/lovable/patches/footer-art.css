@@ -1,10 +1,14 @@
-/* Case study footer: the river painting shows through (Dipesh, 19 Dec 2026). Lovable's layers left
-   about 1% of it visible. Every line of footer text measured at 4.96:1 or better against the
-   painting's worst 2% of pixels, at widths 320 to 2560. Re-measure if these values change. */
+/* Case study footer: the river painting shows through (Dipesh, 19 Dec 2026), the way the homepage
+   footer does it: the painting at full strength, a light tint, and a soft blurred patch behind each
+   block of text. Every line of footer text measured at 4.84:1 or better against the painting's worst
+   2% of pixels, at widths 320 to 2560. Re-measure if these values change. */
 .case-ending-art { opacity: 1; }
 .case-ending::before { background: linear-gradient(to bottom, var(--background) 0px, color-mix(in oklab, var(--background) 90%, transparent) 120px, color-mix(in oklab, var(--background) 82%, transparent) 168px, transparent 240px); }
-.case-footer { background: color-mix(in oklab, var(--pond) 77%, transparent); }
+.case-footer { background: color-mix(in oklab, var(--pond) 22%, transparent); }
+.case-footer .footer-column::before, .case-footer-contact::before, .case-legals::before { content: ""; display: block; position: absolute; inset: -26px -28px; z-index: -1; border-radius: 40px; background: color-mix(in oklab, var(--pond) 76%, transparent); filter: blur(20px); pointer-events: none; }
+.case-footer-contact, .case-legals { position: relative; isolation: isolate; }
+.case-legals > * { position: relative; }
 @media (max-width: 760px) {
   .case-ending::before { background: linear-gradient(to bottom, var(--background) 0px, color-mix(in oklab, var(--background) 90%, transparent) 160px, color-mix(in oklab, var(--background) 82%, transparent) 210px, transparent 290px); }
-  .case-footer { background: linear-gradient(to bottom, color-mix(in oklab, var(--pond) 84%, transparent), color-mix(in oklab, var(--pond) 82%, transparent) 50%, color-mix(in oklab, var(--pond) 70%, transparent)); }
+  .case-footer .footer-column::before, .case-footer-contact::before, .case-legals::before { inset: -30px -16px; background: color-mix(in oklab, var(--pond) 88%, transparent); }
 }

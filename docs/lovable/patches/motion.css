@@ -5,3 +5,6 @@ html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="
 .case-own-page { margin-top: 4px; margin-bottom: 20px; }
 .case-own-page a { display: inline-flex; align-items: center; gap: 8px; font: 12px/1.7 var(--font-label); text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 760px) { .motion-toggle { bottom: 70px; } }
+/* With Motion off, one-time entrances show their end state; pausing them froze the case study
+   titles and the homepage letters on their invisible first frame (Dipesh, 19 Dec 2026). */
+html[data-motion="off"] .case-intro h1, html[data-motion="off"] .vista-letter, html[data-motion="off"] .vista-link { animation: none !important; }

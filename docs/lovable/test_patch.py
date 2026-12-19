@@ -293,5 +293,155 @@ class FooterArtTest(unittest.TestCase):
             self.assertIn(("footer art", patch.patch_footer_art), patch.EXTRA_STEPS)
 
 
+def _src_copy(tmp):
+    w = Path(tmp) / "w"
+    shutil.copytree(Path(__file__).resolve().parent / "app/src", w / "src")
+    return w
+
+
+class MotionOffEntranceTest(unittest.TestCase):
+    """With Motion off, one-time entrance animations show their end state instead of freezing on frame one."""
+    ENTRANCES = {"letter-in", "underline-draw", "case-arrive"}
+
+    def test_lovable_one_time_animations_are_the_known_three(self):
+        import re
+        css = (Path(__file__).resolve().parent / "app/src/styles.css").read_text()
+        names = set()
+        for decl in re.findall(r"animation:\s*([^;}]+)", css):
+            if "infinite" in decl or decl.strip().startswith("none"):
+                continue
+            names.add(decl.split()[0])
+        # A new entrance animation from Lovable must be added to motion.css too.
+        self.assertEqual(names, self.ENTRANCES)
+
+    def test_entrances_skip_to_the_end_when_motion_is_off(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_motion_toggle(w)
+            css = (w / "src/styles.css").read_text()
+            for sel in ('html[data-motion="off"] .case-intro h1', 'html[data-motion="off"] .vista-letter', 'html[data-motion="off"] .vista-link'):
+                self.assertIn(sel, css)
+            self.assertIn("{ animation: none !important; }", css)
+
+
+class WaterSoundTest(unittest.TestCase):
+    def test_volume_runs_from_15_to_30_percent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_water(w)
+            patch.patch_water(w)
+            vol = (w / "src/components/water-volume.ts").read_text()
+            self.assertIn("const FAR = 0.15;", vol)
+            self.assertIn("const NEAR = 0.3;", vol)
+            test = (w / "src/test/water-volume.test.ts").read_text()
+            self.assertNotIn("0.25", test)
+            self.assertNotIn("0.4)", test)
+            self.assertIn(("water sound", patch.patch_water), patch.EXTRA_STEPS)
+
+    def test_stream_layer_added(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_water(w)
+            patch.patch_water(w)
+            ws = (w / "src/components/WaterSound.tsx").read_text()
+            self.assertEqual(ws.count('import { fillStream } from "./water-stream";'), 1)
+            self.assertEqual(ws.count("stream.start();"), 1)
+            self.assertIn("window.requestIdleCallback(addStream", ws)  # never in the page-load path
+            self.assertTrue((w / "src/components/water-stream.ts").exists())
+
+    def test_stream_sound_is_a_seamless_wandering_gurgle(self):
+        import subprocess
+        here = Path(__file__).resolve().parent
+        tmp = tempfile.mkdtemp()
+        mts = Path(tmp) / "water-stream.mts"  # .mts: node reads it as an ES module wherever it sits
+        mts.write_text((here / "patches/water-stream.ts").read_text())
+        script = (
+            f'import {{ fillStream }} from "{mts}";'
+            "const sr = 48000, n = sr * 6; const s = new Float32Array(n); fillStream(s, sr);"
+            "let e = 0, peak = 0; for (const v of s) { e += v * v; peak = Math.max(peak, Math.abs(v)); }"
+            "const f = []; for (let o = 0; o + 2400 < n; o += 2400) { let z = 0; for (let i = o + 1; i < o + 2400; i++) if ((s[i-1] < 0) !== (s[i] < 0)) z++; f.push(z * 10); }"
+            "f.sort((a, b) => a - b);"
+            "console.log(JSON.stringify({ finite: s.every(Number.isFinite), rms: Math.sqrt(e / n), peak, seam: Math.abs(s[n-1] - s[0]), lo: f[Math.floor(f.length * .1)], hi: f[Math.floor(f.length * .9)] }));"
+        )
+        out = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True).stdout
+        shutil.rmtree(tmp)
+        r = json.loads(out.strip().splitlines()[-1])
+        self.assertTrue(r["finite"])
+        self.assertAlmostEqual(r["rms"], 0.05, places=3)
+        self.assertLess(r["peak"], 0.9)
+        self.assertLess(r["seam"], 0.1)          # the loop joins without a click
+        self.assertGreater(r["hi"] - r["lo"], 300)  # the pitch wanders: a gurgle, not a hiss
+
+
+class TablesTest(unittest.TestCase):
+    """Lovable flattened tables into lists with " — " between cells; they become real tables again."""
+
+    def _study(self, w, name):
+        return patch._study_json(w / "src/lib" / name)
+
+    def test_flattened_lists_become_tables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.tables_from_lists(w)
+            patch.tables_from_lists(w)
+            lu = self._study(w, "case-levelup.ts")
+            tables = [b for s in lu["sections"] for b in s["blocks"] if b["kind"] == "table"]
+            self.assertEqual(len(tables), 1)
+            self.assertEqual(tables[0]["head"], ["Version", "What it was", "What changed"])
+            self.assertEqual([r[0] for r in tables[0]["rows"]], ["1.1", "1.2", "1.3"])
+            tg = self._study(w, "case-taskgpt-full.ts")
+            shapes = [(len(b["head"]), len(b["rows"])) for s in tg["sections"] for b in s["blocks"] if b["kind"] == "table"]
+            self.assertEqual(shapes, [(3, 8), (3, 3), (4, 3), (3, 8), (2, 4), (5, 7)])
+            for s in tg["sections"]:
+                for b in s["blocks"]:
+                    if b["kind"] == "list":
+                        self.assertFalse(any(" — " in i for i in b["items"]), b["items"][0])
+
+    def test_prose_lists_stay_lists(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            f = w / "src/lib/case-levelup.ts"
+            t = f.read_text()
+            m = patch._STUDY_MARK
+            study = json.loads(t[t.index(m) + len(m):].strip().rstrip(";"))
+            study["sections"][0]["blocks"].append({"kind": "list", "ordered": False, "items": ["One — two", "Three — four — five"]})
+            f.write_text(t[:t.index(m) + len(m)] + json.dumps(study, indent=2, ensure_ascii=False) + ";\n")
+            patch.tables_from_lists(w)
+            blocks = self._study(w, "case-levelup.ts")["sections"][0]["blocks"]
+            self.assertEqual(blocks[-1]["kind"], "list")  # uneven cells: not a table
+
+    def test_renderer_draws_tables(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.tables_from_lists(w)
+            patch.tables_from_lists(w)
+            types = (w / "src/lib/maestro.ts").read_text()
+            self.assertEqual(types.count('| { kind: "table"; head: string[]; rows: string[][] }'), 1)
+            cs = (w / "src/components/CaseStudy.tsx").read_text()
+            self.assertEqual(cs.count('case "table":'), 1)
+            self.assertIn('<th scope="col"', cs)
+            self.assertIn('<th scope="row"', cs)
+            self.assertIn("tabIndex={0}", cs)  # a table that scrolls sideways can be reached by keyboard
+            css = (w / "src/styles.css").read_text()
+            self.assertEqual(css.count((Path(__file__).resolve().parent / "patches/tables.css").read_text()), 1)
+
+
+class CopyFixesTest(unittest.TestCase):
+    def test_copy_fixes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_copy(w)
+            patch.patch_copy(w)
+            about = (w / "src/lib/about.ts").read_text()
+            self.assertNotIn("more accurate assessments", about)  # rule 2: the 17% is campaign knowledge
+            self.assertIn("17% more accurate campaign knowledge", about)
+            for rel in ("src/components/PageFooter.tsx", "src/components/Vista.tsx"):
+                text = (w / rel).read_text()
+                self.assertNotIn(">+44 7352673152<", text, rel)
+                self.assertIn(">+44 7352 673152<", text, rel)  # spaced as on the CV
+                self.assertIn('href="tel:+447352673152"', text, rel)
+            self.assertIn(("copy fixes", patch.patch_copy), patch.EXTRA_STEPS)
+
+
 if __name__ == "__main__":
     unittest.main()

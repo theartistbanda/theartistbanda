@@ -6,7 +6,8 @@
 - `app/`: the Lovable download, as downloaded. Never edit it by hand.
 - `patch.py`: our changes, reapplied on every build: paths, text fixes, TaskGPT product links, motion
   pause, contact anchor, button names, parked pages, self-hosted fonts, literal case titles,
-  the DG favicon, and the case footer painting (`patches/footer-art.css`).
+  the DG favicon, the case footer painting (`patches/footer-art.css`), real tables, the water sound
+  (15% to 30%, plus a stream: `patches/water-stream.ts`), Motion-off entrances, and copy fixes.
 - `prerender.py`: saves each route as HTML and adds today's SEO tags (`seo.json`) and Vercel Analytics.
 - `check_output.py`: checks every page before it is copied in.
 - `build.sh`: builds the pages and copies them into the repo root.

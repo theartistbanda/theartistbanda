@@ -20,6 +20,7 @@ RETIRED = [
     (r"WCAG 2\.1", "WCAG 2.1", ()),
     (r"\bmillions\b", "millions", ()),
     (r"Full right to work", "Full right to work", ()),
+    (r"more accurate assessments", "more accurate assessments", ()),  # rule 2: the 17% is campaign knowledge
     (r"Pandeya", "Pandeya", ()),
     (r"PCAF", "PCAF", ()),
     (r"accuracy (and|&) speed", "accuracy and speed", ()),

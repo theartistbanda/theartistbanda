@@ -74,7 +74,7 @@ class CheckPageTest(unittest.TestCase):
     def test_retired_claims(self):
         cases = {"Nottingham": "Nottingham", "9 years": "9 years", "11 years": "11 years", "12+ years": "12+",
                  "WCAG 2.1": "WCAG 2.1", "used by millions": "millions", "Full right to work": "Full right to work",
-                 "Pandeya": "Pandeya"}
+                 "Pandeya": "Pandeya", "17% more accurate assessments": "more accurate assessments"}
         for text, term in cases.items():
             self.assertIn(f"retired claim: {term}", check(GOOD.replace("Work that", text + " Work that")))
 

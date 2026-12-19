@@ -138,6 +138,58 @@ def assert_no_emdash(work: Path) -> None:
         raise PatchError("em dashes left: " + ", ".join(left))
 
 
+# Tables ------------------------------------------------------------------------
+
+def _table_from(items: list) -> dict | None:
+    """A list is a flattened table when every item splits on " — " into the same number of cells (2+)."""
+    sep = " " + EM + " "
+    cells = [i.split(sep) for i in items]
+    if len(cells) < 2 or len({len(c) for c in cells}) != 1 or len(cells[0]) < 2:
+        return None
+    return {"kind": "table", "head": cells[0], "rows": cells[1:]}
+
+
+def tables_from_lists(work: Path) -> None:
+    """Lovable flattened the case-study tables into lists with " — " between cells (Dipesh asked for
+    real tables back, 19 Dec 2026). Runs before table_rows_dots, which handles anything left."""
+    for f in sorted((work / "src/lib").glob("case-*.ts")):
+        t = f.read_text()
+        if _STUDY_MARK not in t:
+            continue
+        i = t.index(_STUDY_MARK) + len(_STUDY_MARK)
+        study = json.loads(t[i:].strip().rstrip(";"))
+        changed = False
+        for section in study["sections"]:
+            for n, b in enumerate(section["blocks"]):
+                if b["kind"] == "list":
+                    table = _table_from(b["items"])
+                    if table:
+                        section["blocks"][n] = table
+                        changed = True
+        if changed:
+            original = json.loads(t[i:].strip().rstrip(";"))
+            if json.dumps(original, indent=2, ensure_ascii=False) + ";\n" != t[i:]:
+                raise PatchError(f"{f.name}: study data is not in the expected layout, so it cannot be rewritten safely")
+            f.write_text(t[:i] + json.dumps(study, indent=2, ensure_ascii=False) + ";\n")
+    types = "src/lib/maestro.ts"
+    _edit(work / types, lambda t: replace_once(t, '  | { kind: "list"; ordered: boolean; items: string[] }\n',
+        '  | { kind: "list"; ordered: boolean; items: string[] }\n  | { kind: "table"; head: string[]; rows: string[][] }\n', types))
+    cs = "src/components/CaseStudy.tsx"
+    anchor = '        : <ul key={index}>{item.items.map((text) => <li key={text}>{text}</li>)}</ul>;\n'
+    table = ('      case "table": return (\n'
+             '        <div className="case-table-wrap" key={index} tabIndex={0} role="region" aria-label={`Table: ${item.head.join(", ")}`}>\n'
+             '          <table className={`case-table cols-${item.head.length}`}>\n'
+             '            <thead><tr>{item.head.map((cell) => <th scope="col" key={cell}>{cell}</th>)}</tr></thead>\n'
+             '            <tbody>{item.rows.map((row, r) => <tr key={r}>{row.map((cell, c) => c === 0 ? <th scope="row" key={c}>{cell}</th> : <td key={c}>{cell}</td>)}</tr>)}</tbody>\n'
+             '          </table>\n'
+             '        </div>\n'
+             '      );\n')
+    _edit(work / cs, lambda t: replace_once(t, anchor, anchor + table, cs))
+    css = work / "src/styles.css"
+    extra = (HERE / "patches/tables.css").read_text()
+    _edit(css, lambda t: t if extra in t else t + "\n" + extra)
+
+
 # Everything -----------------------------------------------------------------
 
 def apply_all(work: Path) -> list[str]:
@@ -147,6 +199,7 @@ def apply_all(work: Path) -> list[str]:
         ("relative site links", relative_site_links),
         ("spacing", fix_spacing),
         ("year ranges", fix_year_ranges),
+        ("tables", tables_from_lists),
         ("table rows", table_rows_dots),
         ("em dash table", lambda w: apply_emdash_table(w, json.loads((HERE / "emdash.json").read_text()))),
     ]
@@ -423,6 +476,70 @@ def patch_footer_art(work: Path) -> None:
     _edit(css, lambda t: t if extra in t else t + "\n" + extra)
 
 
+# Water sound -----------------------------------------------------------------
+
+def patch_water(work: Path) -> None:
+    """The water sound runs from 15% (top of a page) to 30% (at the river), and a babbling stream
+    plays over the river bed (Dipesh, 19 Dec 2026). The stream is generated in the browser, like
+    the river bed: patches/water-stream.ts."""
+    rel = "src/components/water-volume.ts"
+    _edit(work / rel, lambda t: t if "const FAR = 0.15;" in t else replace_once(replace_once(replace_once(
+        t, "const FAR = 0.25;", "const FAR = 0.15;", rel), "const NEAR = 0.4;", "const NEAR = 0.3;", rel),
+        "from 25% to the 40% maximum.", "from 15% to the 30% maximum.", rel))
+    test = "src/test/water-volume.test.ts"
+    if (work / test).exists():
+        _edit(work / test, lambda t: t.replace("0.25", "0.15").replace("0.4)", "0.3)").replace("Math.pow(1.6, 0.1)", "Math.pow(2, 0.1)"))
+    (work / "src/components/water-stream.ts").write_text((HERE / "patches/water-stream.ts").read_text())
+    ws = "src/components/WaterSound.tsx"
+
+    def fix(t: str) -> str:
+        if "./water-stream" in t:
+            return t
+        # Above the water-volume import: the motion step's anchor is that line plus the line after it.
+        t = replace_once(t, 'import { waterBrightness, waterVolume } from "./water-volume";',
+                         'import { fillStream } from "./water-stream";\nimport { waterBrightness, waterVolume } from "./water-volume";', ws)
+        return replace_once(t, "  flow.start();\n",
+                            "  flow.start();\n\n"
+                            "  // A babbling stream over the river bed, added once the page is idle so it never delays loading.\n"
+                            "  // One 12 s loop; the right channel is the same loop half a turn on, so the two sides differ.\n"
+                            "  const addStream = () => {\n"
+                            "    if (ctx.state === \"closed\") return;\n"
+                            "    const frames = ctx.sampleRate * 12;\n"
+                            "    const mono = new Float32Array(frames);\n"
+                            "    fillStream(mono, ctx.sampleRate);\n"
+                            "    const streamBuffer = ctx.createBuffer(2, frames, ctx.sampleRate);\n"
+                            "    streamBuffer.getChannelData(0).set(mono);\n"
+                            "    const half = frames >> 1;\n"
+                            "    streamBuffer.getChannelData(1).set(mono.subarray(half));\n"
+                            "    streamBuffer.getChannelData(1).set(mono.subarray(0, half), frames - half);\n"
+                            "    const stream = ctx.createBufferSource();\n"
+                            "    stream.buffer = streamBuffer;\n"
+                            "    stream.loop = true;\n"
+                            "    stream.connect(master);\n"
+                            "    stream.start();\n"
+                            "  };\n"
+                            "  if (\"requestIdleCallback\" in window) window.requestIdleCallback(addStream, { timeout: 4000 });\n"
+                            "  else window.setTimeout(addStream, 1500);\n", ws)
+
+    _edit(work / ws, fix)
+
+
+# Copy fixes ------------------------------------------------------------------------
+
+COPY_FIXES = [
+    # Rule 2: the 17% is agents' accuracy in client campaign knowledge, not more accurate assessments.
+    ("src/lib/about.ts", "17% more accurate assessments", "17% more accurate campaign knowledge"),
+    # The phone number spaced as on the CV (Dipesh, 19 Dec 2026).
+    ("src/components/PageFooter.tsx", ">+44 7352673152<", ">+44 7352 673152<"),
+    ("src/components/Vista.tsx", ">+44 7352673152<", ">+44 7352 673152<"),
+]
+
+
+def patch_copy(work: Path) -> None:
+    for rel, old, new in COPY_FIXES:
+        _edit(work / rel, lambda t, rel=rel, old=old, new=new: replace_once(t, old, new, rel))
+
+
 # Later tasks register more steps here.
 EXTRA_STEPS: list = [
     ("vite assets dir", patch_vite_config),
@@ -435,6 +552,8 @@ EXTRA_STEPS: list = [
     ("literal case heads", patch_route_heads),
     ("dg favicon", patch_favicon),
     ("footer art", patch_footer_art),
+    ("water sound", patch_water),
+    ("copy fixes", patch_copy),
 ]
 
 

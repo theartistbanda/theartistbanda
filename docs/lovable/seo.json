@@ -2,7 +2,7 @@
   "/": {
     "file": "index.html",
     "canonical": "https://dipeshgurav.com/",
-    "description": "Dipesh Gurav is a Lead Product Designer with 12 years of experience. Founding designer of enterprise AI tools used by around 35,000 people a day, designer of YourHour (over a million downloads) and the Aatmnirbhar Bharat mark. London, UK.",
+    "description": "From call centres to human-centred AI. The work and story of Dipesh Gurav, a lead product designer in London.",
     "og_image": "https://dipeshgurav.com/assets/og-card.png",
     "jsonld": [
       "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"Person\",\n  \"name\": \"Dipesh Gurav\",\n  \"alternateName\": \"The Artist Banda\",\n  \"jobTitle\": \"Lead Product Designer\",\n  \"description\": \"Lead Product Designer with 12 years of experience. Founding designer of enterprise AI tools at TaskUs used by around 35,000 people a day across 14 countries, designer of YourHour (over a million downloads in 22 languages) and the Aatmnirbhar Bharat mark. Specialises in behavioural UX, AI interfaces, design systems and RTL-first design.\",\n  \"url\": \"https://dipeshgurav.com\",\n  \"image\": \"https://dipeshgurav.com/assets/og-card.png\",\n  \"email\": \"contact@dipeshgurav.com\",\n  \"address\": {\n    \"@type\": \"PostalAddress\",\n    \"addressLocality\": \"London\",\n    \"addressCountry\": \"GB\"\n  },\n  \"knowsAbout\": [\n    \"UX Design\",\n    \"UI Design\",\n    \"Product Design\",\n    \"User Research\",\n    \"Behavioural Psychology\",\n    \"Design Systems\",\n    \"Mobile Design\",\n    \"E-commerce Design\",\n    \"Accessibility\",\n    \"Figma\",\n    \"Interaction Design\",\n    \"Usability Testing\",\n    \"Generative AI Tools\",\n    \"AI-Augmented Design\",\n    \"Enterprise AI Interfaces\",\n    \"Gamification\",\n    \"Behavioural Design\",\n    \"A/B Testing\",\n    \"Experimentation\",\n    \"Digital Health\",\n    \"HealthTech\",\n    \"Conversion Rate Optimisation\",\n    \"Accessibility (WCAG 2.2 AA)\",\n    \"RTL-first Design\"\n  ],\n  \"sameAs\": [\n    \"https://www.linkedin.com/in/dipeshgurav-design/\",\n    \"https://dribbble.com/dipeshgurav9\",\n    \"https://www.behance.net/dipesh_gurav\"\n  ],\n  \"hasOccupation\": {\n    \"@type\": \"Occupation\",\n    \"name\": \"Lead Product Designer\",\n    \"occupationLocation\": {\n      \"@type\": \"Country\",\n      \"name\": \"United Kingdom\"\n    },\n    \"skills\": \"UX Design, UI Design, Product Design, Design Systems, User Research, Figma, Behavioural Design, Mobile Design, Generative AI Tools, A/B Testing, Experimentation, Digital Health, HealthTech, Conversion Rate Optimisation\"\n  }\n}",
@@ -13,7 +13,7 @@
   "/about": {
     "file": "about.html",
     "canonical": "https://dipeshgurav.com/about",
-    "description": "Dipesh Gurav, product designer in London, UK: 12 years in numbers, six beliefs behind every design call, the person behind the work, and how to reach him.",
+    "description": "Dipesh Gurav, Lead Product Designer in London: 12 years in design, enterprise AI tools for around 35,000 people a day, YourHour (1M+ downloads) and six beliefs.",
     "og_image": "https://dipeshgurav.com/assets/og-card.png",
     "jsonld": [
       "{\n  \"@context\": \"https://schema.org\",\n  \"@type\": \"AboutPage\",\n  \"name\": \"About Dipesh Gurav\",\n  \"url\": \"https://dipeshgurav.com/about\",\n  \"mainEntity\": {\n    \"@type\": \"Person\",\n    \"name\": \"Dipesh Gurav\",\n    \"alternateName\": \"The Artist Banda\",\n    \"url\": \"https://dipeshgurav.com\"\n  }\n}"
