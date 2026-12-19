@@ -1,0 +1,19 @@
+/* Footer layout (Dipesh, 19 Dec 2026): no line over "Let's make it human". On the homepage
+   it gets the same soft white wash as the Menu column and the same ink as its links. */
+.vista-contact, .case-footer-contact { border-top: 0; }
+.vista-contact h2 { margin-top: 0; }
+.case-footer-contact h2 { margin-top: 0; }
+.vista-contact { color: var(--story-ink); }
+.vista-contact::before { inset: -26px -24px; border-radius: 36px; background: color-mix(in oklab, var(--background) 76%, transparent); filter: blur(18px); pointer-events: none; }
+.vista-contact h2, .vista-contact .contact-cta { color: var(--story-ink); }
+.vista-contact .contact-cta { border-bottom-color: var(--story-ink); }
+.vista-contact .contact-email { display: block; width: fit-content; color: var(--story-ink); }  /* email and phone on their own lines */
+.vista-contact .doodle-football { --ink: var(--story-ink); --paper: var(--background); }
+/* The legals line sits above the painting's mist, on the same wash. */
+.footer-legals { position: relative; isolation: isolate; z-index: 2; }
+.footer-legals::before { content: ""; position: absolute; inset: 4px 120px -4px 0; z-index: -1; border-radius: 30px; background: color-mix(in oklab, var(--background) 76%, transparent); filter: blur(18px); pointer-events: none; }
+@media (max-width: 760px) {
+  .vista-contact .contact-email { margin-inline: auto; }
+  .vista-contact::before { inset: -24px -18px; background: color-mix(in oklab, var(--background) 82%, transparent); }
+  .footer-legals::before { inset: 6px 40px 40px 6px; background: color-mix(in oklab, var(--background) 82%, transparent); }
+}

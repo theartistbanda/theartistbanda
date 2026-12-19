@@ -540,6 +540,108 @@ def patch_copy(work: Path) -> None:
         _edit(work / rel, lambda t, rel=rel, old=old, new=new: replace_once(t, old, new, rel))
 
 
+# Reveal speed (Dipesh, 19 Dec 2026: "the output did load slow") ---------------
+
+def _append_css(work: Path, name: str) -> None:
+    css = work / "src/styles.css"
+    extra = (HERE / "patches" / name).read_text()
+    _edit(css, lambda t: t if extra in t else t + "\n" + extra)
+
+
+def patch_reveal(work: Path) -> None:
+    """Words already on screen when the page wakes stay as they are; the rest arrive faster.
+
+    The prerendered page already shows the story title and the underlined product names.
+    Lovable hid them again when React started (about 1.8 s on a phone) and replayed them.
+    The case title only moves now (it never starts hidden), and the footer painting
+    loads with the page instead of when the visitor reaches it.
+    """
+    vista = "src/components/Vista.tsx"
+    _edit(work / vista, lambda t: replace_once(
+        t,
+        'el.querySelectorAll(".reveal").forEach((item) => observer.observe(item));',
+        'el.querySelectorAll(".reveal").forEach((item) => {\n'
+        '      const box = item.getBoundingClientRect();\n'
+        '      if (box.top < window.innerHeight && box.bottom > 0) { item.classList.add("is-in", "is-seen"); return; }\n'
+        '      observer.observe(item);\n'
+        '    });',
+        vista))
+    case = "src/components/CaseStudy.tsx"
+    _edit(work / case, lambda t: replace_once(
+        t,
+        'width={1536} height={2752} loading="lazy" aria-hidden="true"',
+        'width={1536} height={2752} loading="eager" fetchPriority="low" decoding="async" aria-hidden="true"',
+        case))
+    _append_css(work, "reveal.css")
+
+
+# Footer layout (Dipesh, 19 Dec 2026) -----------------------------------------
+
+def _swap(text: str, old: str, new: str, done: str, where: str) -> str:
+    """Like replace_once, for edits where the new text is part of the old (a removal)."""
+    if old in text:
+        return text.replace(old, new, 1)
+    if done(text):
+        return text
+    raise PatchError(f"{where}: anchor not found: {old[:60]}")
+
+
+BEHANCE = '<a href="https://www.behance.net/dipesh_gurav" target="_blank" rel="noreferrer">Behance <ArrowUpRight size={12} aria-hidden="true" /></a>'
+
+
+def patch_footer_layout(work: Path) -> None:
+    """No line or eyebrow over "Let's make it human"; "Back to top" ends the Menu column."""
+    rel = "src/components/PageFooter.tsx"
+
+    def case(t: str) -> str:
+        t = _swap(t, '<span className="case-label">GOOD THINGS START WITH A CONVERSATION</span>', "",
+                  lambda s: "GOOD THINGS" not in s, rel)
+        t = _swap(t, '<a href={backToTop}>Back to top ↑</a></div>', "</div>",
+                  lambda s: s.count("Back to top ↑") == 1 and "{backToTop}>Back to top ↑</a>\n          </nav>" in s, rel)
+        return replace_once(t, BEHANCE + "\n          </nav>",
+                            BEHANCE + "\n            <a href={backToTop}>Back to top ↑</a>\n          </nav>", rel)
+    _edit(work / rel, case)
+
+    rel2 = "src/components/Vista.tsx"
+
+    def home(t: str) -> str:
+        t = _swap(t, '            <span className="eyebrow">GOOD THINGS START WITH A CONVERSATION</span>\n', "",
+                  lambda s: "GOOD THINGS" not in s, rel2)
+        t = _swap(t, '\n          <a href="#main">Back to top ↑</a>\n        </div>', "\n        </div>",
+                  lambda s: s.count("Back to top ↑") == 1 and '"#main">Back to top ↑</a>\n          </nav>' in s, rel2)
+        return replace_once(t, BEHANCE + "\n          </nav>",
+                            BEHANCE + '\n            <a href="#main">Back to top ↑</a>\n          </nav>', rel2)
+    _edit(work / rel2, home)
+    _append_css(work, "footer-layout.css")
+
+
+# Type scale (Dipesh, 19 Dec 2026: 14 to 16px reading text, growing with the screen)
+
+_PX = re.compile(r"(?<![\w.-])(\d+(?:\.\d+)?)px\b")
+_FONT_DECL = re.compile(r"((?<![-\w])font(?:-size)?\s*:\s*)([^;}]+)")
+
+
+def _rem(match: "re.Match") -> str:
+    value = float(match.group(1)) / 16
+    return f"{value:.4f}".rstrip("0").rstrip(".") + "rem"
+
+
+def px_to_rem(value: str) -> str:
+    """Every px length in a font or font-size value, as rem (16px = 1rem)."""
+    return _PX.sub(_rem, value)
+
+
+def patch_type(work: Path) -> None:
+    """Font sizes in rem, so they follow the reader's browser setting and the screen.
+
+    Runs after every step that appends CSS, so Lovable's rules and ours are converted alike;
+    type.css then lifts reading text to at least 14px and labels to at least 12px.
+    """
+    css = work / "src/styles.css"
+    _edit(css, lambda t: _FONT_DECL.sub(lambda m: m.group(1) + px_to_rem(m.group(2)), t))
+    _append_css(work, "type.css")
+
+
 # Later tasks register more steps here.
 EXTRA_STEPS: list = [
     ("vite assets dir", patch_vite_config),
@@ -554,6 +656,9 @@ EXTRA_STEPS: list = [
     ("footer art", patch_footer_art),
     ("water sound", patch_water),
     ("copy fixes", patch_copy),
+    ("reveal speed", patch_reveal),
+    ("footer layout", patch_footer_layout),
+    ("type scale", patch_type),
 ]
 
 

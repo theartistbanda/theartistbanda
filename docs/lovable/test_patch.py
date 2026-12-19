@@ -361,15 +361,18 @@ class WaterSoundTest(unittest.TestCase):
             "let e = 0, peak = 0; for (const v of s) { e += v * v; peak = Math.max(peak, Math.abs(v)); }"
             "const f = []; for (let o = 0; o + 2400 < n; o += 2400) { let z = 0; for (let i = o + 1; i < o + 2400; i++) if ((s[i-1] < 0) !== (s[i] < 0)) z++; f.push(z * 10); }"
             "f.sort((a, b) => a - b);"
-            "console.log(JSON.stringify({ finite: s.every(Number.isFinite), rms: Math.sqrt(e / n), peak, seam: Math.abs(s[n-1] - s[0]), lo: f[Math.floor(f.length * .1)], hi: f[Math.floor(f.length * .9)] }));"
+            "let worstJoin = 0; for (let run = 0; run < 5; run++) { const t = new Float32Array(n); fillStream(t, sr);"
+            " let step = 0; for (let i = 1; i < n; i++) step = Math.max(step, Math.abs(t[i] - t[i-1]));"
+            " worstJoin = Math.max(worstJoin, Math.abs(t[n-1] - t[0]) / step); }"
+            "console.log(JSON.stringify({ finite: s.every(Number.isFinite), rms: Math.sqrt(e / n), peak, seam: worstJoin, lo: f[Math.floor(f.length * .1)], hi: f[Math.floor(f.length * .9)] }));"
         )
         out = subprocess.run(["node", "--input-type=module", "-e", script], capture_output=True, text=True, check=True).stdout
         shutil.rmtree(tmp)
         r = json.loads(out.strip().splitlines()[-1])
         self.assertTrue(r["finite"])
-        self.assertAlmostEqual(r["rms"], 0.05, places=3)
+        self.assertAlmostEqual(r["rms"], 0.05, delta=0.002)  # random noise: the seam blend moves it about 1%
         self.assertLess(r["peak"], 0.9)
-        self.assertLess(r["seam"], 0.1)          # the loop joins without a click
+        self.assertLessEqual(r["seam"], 1.0)     # the loop joins without a click: no bigger a step than any inside the sound
         self.assertGreater(r["hi"] - r["lo"], 300)  # the pitch wanders: a gurgle, not a hiss
 
 
@@ -441,6 +444,75 @@ class CopyFixesTest(unittest.TestCase):
                 self.assertIn(">+44 7352 673152<", text, rel)  # spaced as on the CV
                 self.assertIn('href="tel:+447352673152"', text, rel)
             self.assertIn(("copy fixes", patch.patch_copy), patch.EXTRA_STEPS)
+
+
+class RevealSpeedTest(unittest.TestCase):
+    """Titles and underlines appear at once; the footer painting is ready before the visitor gets there."""
+    def test_reveal_speed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_reveal(w)
+            patch.patch_reveal(w)
+            vista = (w / "src/components/Vista.tsx").read_text()
+            self.assertEqual(vista.count('item.classList.add("is-in", "is-seen")'), 1)  # already on screen: left as it is
+            cs = (w / "src/components/CaseStudy.tsx").read_text()
+            self.assertIn('className="case-ending-art" src={river.url} alt="" width={1536} height={2752} loading="eager" fetchPriority="low" decoding="async"', cs)
+            css = (w / "src/styles.css").read_text()
+            extra = (Path(__file__).resolve().parent / "patches/reveal.css").read_text()
+            self.assertEqual(css.count(extra), 1)
+            self.assertIn("@keyframes case-rise", extra)
+            self.assertNotIn("opacity", extra[extra.index("@keyframes case-rise"):].split("}")[0] + "}")  # the title never starts hidden
+            self.assertIn(("reveal speed", patch.patch_reveal), patch.EXTRA_STEPS)
+
+
+class FooterLayoutTest(unittest.TestCase):
+    def _menu(self, text):
+        start = text.index("Menu</h2>")
+        return text[start:text.index("</nav>", start)]
+
+    def test_footer_layout(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_contact_anchor(w)
+            patch.patch_footer_layout(w)
+            patch.patch_footer_layout(w)
+            for rel in ("src/components/PageFooter.tsx", "src/components/Vista.tsx"):
+                text = (w / rel).read_text()
+                self.assertNotIn("GOOD THINGS START WITH A CONVERSATION", text, rel)
+                self.assertEqual(text.count("Back to top ↑"), 1, rel)
+                self.assertIn("Back to top ↑", self._menu(text), rel)  # the last link in the Menu column
+            css = (w / "src/styles.css").read_text()
+            extra = (Path(__file__).resolve().parent / "patches/footer-layout.css").read_text()
+            self.assertEqual(css.count(extra), 1)
+            self.assertIn(("footer layout", patch.patch_footer_layout), patch.EXTRA_STEPS)
+
+
+class TypeScaleTest(unittest.TestCase):
+    def test_font_sizes_in_rem(self):
+        import re
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_type(w)
+            patch.patch_type(w)
+            css = (w / "src/styles.css").read_text()
+            for decl in re.findall(r"(?<![-\w])font(?:-size)?:\s*([^;}]+)", css):
+                self.assertNotRegex(decl, r"\d(?:\.\d+)?px", decl)
+            extra = (Path(__file__).resolve().parent / "patches/type.css").read_text()
+            self.assertEqual(css.count(extra), 1)
+            self.assertIn("html { font-size: clamp(100%, 0.8393rem + 0.1786vw, 112.5%); }", extra)
+            self.assertIn(("type scale", patch.patch_type), patch.EXTRA_STEPS)
+
+    def test_px_to_rem(self):
+        self.assertEqual(patch.px_to_rem("12px/1.6 var(--font-label)"), "0.75rem/1.6 var(--font-label)")
+        self.assertEqual(patch.px_to_rem("clamp(38px, 4cqw, 50px)/1 var(--font-hand)"), "clamp(2.375rem, 4cqw, 3.125rem)/1 var(--font-hand)")
+        self.assertEqual(patch.px_to_rem("600 13px/1.4 x"), "600 0.8125rem/1.4 x")
+
+    def test_patch_css_already_in_rem(self):
+        """Our own CSS is written in rem, so a second build recognises it after the type step."""
+        import re
+        for f in (Path(__file__).resolve().parent / "patches").glob("*.css"):
+            text = f.read_text()
+            self.assertEqual(patch._FONT_DECL.sub(lambda m: m.group(1) + patch.px_to_rem(m.group(2)), text), text, f.name)
 
 
 if __name__ == "__main__":

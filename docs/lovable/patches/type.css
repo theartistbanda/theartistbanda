@@ -1,0 +1,27 @@
+/* Type scale (Dipesh, 19 Dec 2026). Every font size above is in rem, so text follows the
+   reader's browser setting and grows a little on big screens: 16px root up to 1440px wide,
+   18px at 2560px. Reading text is at least 0.875rem (14px), labels at least 0.75rem (12px). */
+html { font-size: clamp(100%, 0.8393rem + 0.1786vw, 112.5%); }
+
+/* Reading text, 14 to 16px */
+.case-facts dd { font-size: 1rem; }
+.case-sidebar nav > a, .case-mobile-contents nav > a, .case-mobile-contents summary { font-size: 0.875rem; }
+.site-header nav, .shared-header nav, .case-header { font-size: 0.875rem; }
+.footer-column, .vista-shore .footer-column, .footer-legals, .case-legals { font-size: 0.875rem; }
+.case-cover figcaption, .case-figure figcaption, .about-mark figcaption { font-size: 0.875rem; }
+.case-resources a, .case-next > a:first-child, .vista-preview span, .case-own-page a { font-size: 0.875rem; }
+.case-next > a:last-child > span:last-child { font-size: 0.9375rem; }
+.case-table { font-size: 0.9375rem; }
+
+/* Labels, at least 12px */
+.eyebrow, .case-label, .case-footer .case-label, .case-facts dt, .case-kicker,
+.case-sidebar nav > a span, .case-mobile-contents nav > a span, .case-expand, .case-play,
+.case-table thead th, .water-toggle, .water-toggle span, .motion-toggle span,
+.about-content .about-facts h2, .about-principles li::before, .about-postcard-note > .eyebrow { font-size: 0.75rem; }
+.footer-column h2 { font-size: 0.8125rem; }
+
+@media (max-width: 760px) {
+  .case-table { font-size: 0.875rem; }
+  /* One-word titles (Aatmnirbhar) fit a 320px screen: 69px there, Lovable's 78px from 363px up. */
+  .case-intro h1 { font-size: min(4.875rem, 21.5vw); }
+}

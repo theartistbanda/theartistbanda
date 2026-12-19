@@ -1,10 +1,10 @@
 /* Case study tables (Dipesh, 19 Dec 2026): Lovable had flattened them into lists. */
 .case-table-wrap { margin: 28px 0; overflow-x: auto; border: 1px solid var(--case-line); border-radius: 8px; background: color-mix(in oklab, var(--case-surface) 55%, transparent); }
 .case-table-wrap:focus-visible { outline: 2px solid var(--story-ink); outline-offset: 3px; }
-.case-table { width: 100%; border-collapse: collapse; font: 14px/1.65 var(--font-body); text-align: left; }
+.case-table { width: 100%; border-collapse: collapse; font: 0.875rem/1.65 var(--font-body); text-align: left; }
 .case-table th, .case-table td { padding: 12px 16px; vertical-align: top; border-bottom: 1px solid var(--case-line); }
-.case-table thead th { font: 11px/1.6 var(--font-label); letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
+.case-table thead th { font: 0.6875rem/1.6 var(--font-label); letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; }
 .case-table tbody th { font-weight: 600; }
 .case-table tbody tr:last-child > * { border-bottom: 0; }
 .case-table.cols-3 { min-width: 520px; } .case-table.cols-4 { min-width: 640px; } .case-table.cols-5 { min-width: 760px; }
-@media (max-width: 760px) { .case-table { font-size: 13px; } .case-table th, .case-table td { padding: 10px 12px; } }
+@media (max-width: 760px) { .case-table { font-size: 0.8125rem; } .case-table th, .case-table td { padding: 10px 12px; } }

@@ -1,0 +1,11 @@
+/* Reveal speed (Dipesh, 19 Dec 2026). Words already on screen when the page wakes
+   keep showing (is-seen); the rest arrive faster than Lovable's timings. */
+.vista.is-armed .reveal.is-seen,
+.vista.is-armed .reveal.is-seen .vista-letter,
+.vista.is-armed .reveal.is-seen .vista-link { animation: none; transition: none; }
+.vista.is-armed .reveal.is-in:not(.is-seen) { transition-duration: 550ms; }
+.vista.is-armed .vista-title.is-in:not(.is-seen) .vista-letter { animation-duration: 420ms; animation-delay: calc(var(--i) * 22ms); }
+.vista.is-armed .reveal.is-in:not(.is-seen) .vista-link { animation-duration: 500ms; animation-delay: 150ms; }
+/* The case title only rises a little: it is never hidden, so it shows with the first paint. */
+@media (prefers-reduced-motion: no-preference) { .case-intro h1 { animation: case-rise .35s ease-out both; } }
+@keyframes case-rise { from { transform: translateY(8px); } to { transform: none; } }

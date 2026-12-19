@@ -1,6 +1,7 @@
 // A babbling stream (Dipesh, 19 Dec 2026): brown noise through a very resonant high-pass filter
 // whose cutoff wanders slowly, so it gurgles like water over stones. Two voices, low and high.
-// Written into a looping buffer; the end is blended into the start so the loop has no click.
+// Written into a looping buffer. It is rendered 80 ms past the end and that natural continuation
+// is faded into the start, so the last sample flows into the first and the loop has no click.
 
 const VOICES = [
   { wander: 14, centre: 500, swing: 650, level: 1 },
@@ -10,14 +11,16 @@ const RESONANCE = 1 / 0.03;
 export const STREAM_RMS = 0.05;
 
 export function fillStream(out: Float32Array, sampleRate: number, random: () => number = Math.random): void {
-  out.fill(0);
+  const n = out.length;
+  const seam = Math.min(n >> 1, Math.floor(sampleRate * 0.08));
+  const full = new Float32Array(n + seam);
   for (const voice of VOICES) {
     let brown = 0, pole = 0, drift = 0, slow1 = 0, slow2 = 0;
     let x1 = 0, x2 = 0, y1 = 0, y2 = 0, b0 = 0, b1 = 0, b2 = 0, a1 = 0, a2 = 0;
     const smooth = Math.exp((-2 * Math.PI * voice.wander) / sampleRate);
-    const voiceOut = new Float32Array(out.length);
+    const voiceOut = new Float32Array(full.length);
     let energy = 0;
-    for (let i = 0; i < out.length; i++) {
+    for (let i = 0; i < full.length; i++) {
       brown += (random() * 2 - 1) / 8;
       if (brown > 1) brown = 2 - brown; else if (brown < -1) brown = -2 - brown;
       pole = 0.01 * brown + 0.99 * pole;
@@ -34,16 +37,16 @@ export function fillStream(out: Float32Array, sampleRate: number, random: () => 
       x2 = x1; x1 = pole; y2 = y1; y1 = y;
       voiceOut[i] = y; energy += y * y;
     }
-    const scale = voice.level / Math.sqrt(energy / out.length || 1);
-    for (let i = 0; i < out.length; i++) out[i] += voiceOut[i] * scale;
+    const scale = voice.level / Math.sqrt(energy / full.length || 1);
+    for (let i = 0; i < full.length; i++) full[i] += voiceOut[i] * scale;
+  }
+  // The start fades from the sound that follows the end into its own sound.
+  for (let i = 0; i < n; i++) {
+    if (i < seam) { const blend = i / seam; out[i] = full[i] * blend + full[n + i] * (1 - blend); }
+    else out[i] = full[i];
   }
   let energy = 0;
-  for (let i = 0; i < out.length; i++) energy += out[i] * out[i];
-  const scale = STREAM_RMS / Math.sqrt(energy / out.length || 1);
-  for (let i = 0; i < out.length; i++) out[i] *= scale;
-  const seam = Math.min(out.length >> 1, Math.floor(sampleRate * 0.08));
-  for (let i = 0; i < seam; i++) {
-    const blend = i / seam, k = out.length - seam + i;
-    out[k] = out[k] * (1 - blend) + out[i] * blend;
-  }
+  for (let i = 0; i < n; i++) energy += out[i] * out[i];
+  const scale = STREAM_RMS / Math.sqrt(energy / n || 1);
+  for (let i = 0; i < n; i++) out[i] *= scale;
 }

@@ -3,7 +3,7 @@
 .motion-toggle { bottom: 64px; }
 html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { animation-play-state: paused !important; }
 .case-own-page { margin-top: 4px; margin-bottom: 20px; }
-.case-own-page a { display: inline-flex; align-items: center; gap: 8px; font: 12px/1.7 var(--font-label); text-decoration: underline; text-underline-offset: 4px; }
+.case-own-page a { display: inline-flex; align-items: center; gap: 8px; font: 0.75rem/1.7 var(--font-label); text-decoration: underline; text-underline-offset: 4px; }
 @media (max-width: 760px) { .motion-toggle { bottom: 70px; } }
 /* With Motion off, one-time entrances show their end state; pausing them froze the case study
    titles and the homepage letters on their invisible first frame (Dipesh, 19 Dec 2026). */
