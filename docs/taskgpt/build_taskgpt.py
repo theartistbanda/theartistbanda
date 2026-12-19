@@ -1098,9 +1098,17 @@ def main():
 
     for name, text in written.items():
         assert '\u2014' not in text, f'em dash in {name}'
+        if name in LOVABLE_OWNED:
+            print(f'skipped {name}: built from Lovable (docs/lovable)')
+            continue
         with open(os.path.join(ROOT, name), 'w', encoding='utf-8') as f:
             f.write(text)
     print(f'Wrote {len(written)} pages')
+
+
+# Since 19 Dec 2026 the full case study is built from the Lovable project (docs/lovable/build.sh);
+# this script still writes the hub and the 16 product pages.
+LOVABLE_OWNED = {'case-taskgpt-full.html'}
 
 
 if __name__ == '__main__':

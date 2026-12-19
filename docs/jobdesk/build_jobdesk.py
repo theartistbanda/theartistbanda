@@ -28,6 +28,8 @@ from build_taskgpt import attr, esc, inline, list_html, parse, picture, table_ht
 
 SRC = os.path.expanduser('~/Downloads/jobdesk-source/')
 PAGE = os.path.join(ROOT, 'case-job-desk.html')
+# Since 19 Dec 2026 case-job-desk.html is built from the Lovable project (docs/lovable/build.sh).
+LOVABLE_OWNED = {'case-job-desk.html'}
 SCREENS = json.load(open(os.path.join(ROOT, 'docs/jobdesk/screens.json'), encoding='utf-8'))
 
 # No hero, like the Maestro, EvaluateUs and LevelUp pages (Dipesh, 26 Nov 2026): no chips and no number strip,
@@ -253,8 +255,11 @@ def main():
     for w in BANNED:
         assert w.lower() not in html.lower(), f'"{w}" is on the page'
     assert 'TaskUs product' not in html
-    with open(PAGE, 'w', encoding='utf-8') as f:
-        f.write(html)
+    if os.path.basename(PAGE) in LOVABLE_OWNED:
+        print(f'skipped {os.path.basename(PAGE)}: built from Lovable (docs/lovable)')
+    else:
+        with open(PAGE, 'w', encoding='utf-8') as f:
+            f.write(html)
 
     def words(part):
         part = re.sub(r'<(figcaption|nav|svg|table)\b.*?</\1>', ' ', part, flags=re.S)

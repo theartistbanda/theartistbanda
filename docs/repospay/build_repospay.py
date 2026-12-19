@@ -27,6 +27,8 @@ from build_taskgpt import attr, esc, inline, list_html, parse, picture, table_ht
 
 SRC = os.path.expanduser('~/Downloads/repos-pay-source/')
 PAGE = os.path.join(ROOT, 'case-repos-pay.html')
+# Since 19 Dec 2026 case-repos-pay.html is built from the Lovable project (docs/lovable/build.sh).
+LOVABLE_OWNED = {'case-repos-pay.html'}
 SCREENS = json.load(open(os.path.join(ROOT, 'docs/repospay/screens.json'), encoding='utf-8'))
 
 # No hero, like the Job Desk and Pattern Desk pages (Dipesh, 27 Nov 2026: "follow our style"): no chips and no
@@ -246,8 +248,11 @@ def main():
     visible = re.sub(r'<(script|style)\b.*?</\1>', ' ', html, flags=re.S)
     for w in BANNED:
         assert not re.search(w, visible, re.I), f'"{w}" is on the page'
-    with open(PAGE, 'w', encoding='utf-8') as f:
-        f.write(html)
+    if os.path.basename(PAGE) in LOVABLE_OWNED:
+        print(f'skipped {os.path.basename(PAGE)}: built from Lovable (docs/lovable)')
+    else:
+        with open(PAGE, 'w', encoding='utf-8') as f:
+            f.write(html)
 
     def words(part):
         part = re.sub(r'<(figcaption|nav|svg|table)\b.*?</\1>', ' ', part, flags=re.S)

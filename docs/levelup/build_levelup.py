@@ -27,6 +27,8 @@ from build_taskgpt import attr, esc, inline, list_html, parse, picture, slug, ta
 
 SRC = os.path.expanduser('~/Downloads/levelup-source/')
 PAGE = os.path.join(ROOT, 'case-levelup.html')
+# Since 19 Dec 2026 case-levelup.html is built from the Lovable project (docs/lovable/build.sh).
+LOVABLE_OWNED = {'case-levelup.html'}
 SCREENS = json.load(open(os.path.join(ROOT, 'docs/levelup/screens.json'), encoding='utf-8'))
 
 # No hero (Dipesh, 25 Nov 2026): the page opens like the full TaskGPT case study, and the source's
@@ -226,8 +228,11 @@ def main():
         assert html.count(a) == 1, a[:60]
         html = html.replace(a, b)
     assert '—' not in html, 'em dash'
-    with open(PAGE, 'w', encoding='utf-8') as f:
-        f.write(html)
+    if os.path.basename(PAGE) in LOVABLE_OWNED:
+        print(f'skipped {os.path.basename(PAGE)}: built from Lovable (docs/lovable)')
+    else:
+        with open(PAGE, 'w', encoding='utf-8') as f:
+            f.write(html)
     words = re.sub(r'<(figcaption|nav|svg)\b.*?</\1>', ' ', html[html.index('<main'):html.index('<section class="next">')], flags=re.S)
     words = re.sub(r'<[^>]+>', ' ', words)
     print(f'Wrote case-levelup.html: {len(toc)} sections, {sum(len(t["kids"]) for t in toc)} decisions, '

@@ -158,6 +158,9 @@ def page(slug, P):
 def main():
     P = portfolio()
     for slug in PAGES:
+        if slug == 'about':  # since 19 Dec 2026 built from the Lovable project (docs/lovable/build.sh)
+            print('skipped about.html: built from Lovable (docs/lovable)')
+            continue
         with open(os.path.join(ROOT, f'{slug}.html'), 'w', encoding='utf-8') as f:
             f.write(page(slug, P))
     print('Wrote', ', '.join(f'{s}.html' for s in PAGES))

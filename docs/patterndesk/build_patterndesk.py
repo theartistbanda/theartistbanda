@@ -29,6 +29,8 @@ from build_taskgpt import attr, esc, inline, list_html, parse, picture, table_ht
 
 SRC = os.path.expanduser('~/Downloads/patterndesk-source/')
 PAGE = os.path.join(ROOT, 'case-pattern-desk.html')
+# Since 19 Dec 2026 case-pattern-desk.html is built from the Lovable project (docs/lovable/build.sh).
+LOVABLE_OWNED = {'case-pattern-desk.html'}
 SCREENS = json.load(open(os.path.join(ROOT, 'docs/patterndesk/screens.json'), encoding='utf-8'))
 
 # No hero, like the Job Desk page (Dipesh, 26 Nov 2026): no chips and no number strip, because the facts table
@@ -302,8 +304,11 @@ def main():
     assert DISCLAIMER in opening and html.count('not trade advice') == 2, html.count('not trade advice')
     for f in LEFT_OFF:
         assert f not in html, f
-    with open(PAGE, 'w', encoding='utf-8') as f:
-        f.write(html)
+    if os.path.basename(PAGE) in LOVABLE_OWNED:
+        print(f'skipped {os.path.basename(PAGE)}: built from Lovable (docs/lovable)')
+    else:
+        with open(PAGE, 'w', encoding='utf-8') as f:
+            f.write(html)
 
     def words(part, tables=False):
         drop = 'figcaption|nav|svg' + ('' if tables else '|table')
