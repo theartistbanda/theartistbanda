@@ -515,5 +515,78 @@ class TypeScaleTest(unittest.TestCase):
             self.assertEqual(patch._FONT_DECL.sub(lambda m: m.group(1) + patch.px_to_rem(m.group(2)), text), text, f.name)
 
 
+class AboutFooterTest(unittest.TestCase):
+    def test_about_footer_like_case_studies(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_about_footer(w)
+            patch.patch_about_footer(w)
+            about = (w / "src/routes/about.tsx").read_text()
+            self.assertEqual(about.count('<div className="case-ending about-ending">'), 1)
+            self.assertEqual(about.count('className="case-ending-art"'), 1)
+            self.assertIn("Back to the story", about)
+            end = about.index('<div className="case-ending about-ending">')
+            self.assertLess(end, about.index("<PageFooter"))  # the footer sits inside the painted ending
+            css = (w / "src/styles.css").read_text()
+            self.assertEqual(css.count((Path(__file__).resolve().parent / "patches/about-footer.css").read_text()), 1)
+            self.assertIn(("about footer", patch.patch_about_footer), patch.EXTRA_STEPS)
+
+
+class MailNewTabTest(unittest.TestCase):
+    def test_mail_links_open_a_new_tab(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_copy(w)
+            patch.patch_copy_buttons(w)
+            patch.patch_mail_tabs(w)
+            patch.patch_mail_tabs(w)
+            for rel, cls in (("src/components/PageFooter.tsx", "case-email"), ("src/components/Vista.tsx", "contact-email")):
+                text = (w / rel).read_text()
+                self.assertIn(f'<a className="{cls}" href="mailto:contact@dipeshgurav.com" target="_blank" rel="noreferrer">contact@dipeshgurav.com</a>', text, rel)
+            header = (w / "src/components/SiteHeader.tsx").read_text()
+            self.assertIn('<a href="mailto:contact@dipeshgurav.com" target="_blank" rel="noreferrer">Let’s talk', header)
+            self.assertEqual(header.count('target="_blank" rel="noreferrer">Let’s talk'), 1)
+            for rel, cls in (("src/components/PageFooter.tsx", "case-hello"), ("src/components/Vista.tsx", "contact-cta")):
+                text = (w / rel).read_text()
+                self.assertIn(f'<a className="{cls}" href="mailto:contact@dipeshgurav.com" target="_blank" rel="noreferrer">', text, rel)
+            self.assertIn(("mail in a new tab", patch.patch_mail_tabs), patch.EXTRA_STEPS)
+
+
+class CopyButtonTest(unittest.TestCase):
+    def test_copy_buttons_before_email_and_phone(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_copy(w)  # the phone is spaced first
+            patch.patch_copy_buttons(w)
+            patch.patch_copy_buttons(w)
+            self.assertTrue((w / "src/components/CopyButton.tsx").exists())
+            for rel in ("src/components/PageFooter.tsx", "src/components/Vista.tsx"):
+                text = (w / rel).read_text()
+                self.assertEqual(text.count('import { CopyButton } from "./CopyButton";'), 1, rel)
+                self.assertEqual(text.count('<CopyButton value="contact@dipeshgurav.com" label="email address" />'), 1, rel)
+                self.assertEqual(text.count('<CopyButton value="+44 7352 673152" label="phone number" />'), 1, rel)
+                # the button comes before its link
+                self.assertLess(text.index('<CopyButton value="contact@dipeshgurav.com"'), text.index('>contact@dipeshgurav.com</a>'), rel)
+            comp = (w / "src/components/CopyButton.tsx").read_text()
+            self.assertIn("navigator.clipboard", comp)
+            self.assertIn('role="status"', comp)  # "Copied" is announced
+            self.assertIn("Copied", comp)
+            self.assertIn(("copy buttons", patch.patch_copy_buttons), patch.EXTRA_STEPS)
+
+
+class StoryWashTest(unittest.TestCase):
+    def test_story_wash_css(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_story(w)
+            patch.patch_story(w)
+            css = (w / "src/styles.css").read_text()
+            extra = (Path(__file__).resolve().parent / "patches/story.css").read_text()
+            self.assertEqual(css.count(extra), 1)
+            self.assertIn(".vista-story::before", extra)
+            self.assertIn("font-style: normal", extra)  # no slant faked on a font without an italic
+            self.assertIn(("story wash", patch.patch_story), patch.EXTRA_STEPS)
+
+
 if __name__ == "__main__":
     unittest.main()

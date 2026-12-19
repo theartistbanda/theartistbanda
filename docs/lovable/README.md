@@ -9,7 +9,8 @@
   the DG favicon, the case footer painting (`patches/footer-art.css`), real tables, the water sound
   (15% to 30%, plus a stream: `patches/water-stream.ts`), Motion-off entrances, copy fixes,
   faster reveals (`patches/reveal.css`), the footer layout (`patches/footer-layout.css`) and the
-  type scale (`patches/type.css`: every font size in rem, run last). Write our own CSS in rem, or a
+  About footer, copy buttons (`patches/CopyButton.tsx`, `patches/copy.css`), email links in a new tab,
+  the story wash (`patches/story.css`), and the type scale (`patches/type.css`: every font size in rem, run last). Write our own CSS in rem, or a
   second build will not recognise it after the type step (a test checks this).
 - `prerender.py`: saves each route as HTML and adds today's SEO tags (`seo.json`) and Vercel Analytics.
 - `check_output.py`: checks every page before it is copied in.

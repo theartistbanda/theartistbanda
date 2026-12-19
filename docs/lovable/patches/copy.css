@@ -1,0 +1,15 @@
+/* Copy buttons in front of the footer email and phone (Dipesh, 19 Dec 2026). */
+.contact-line { display: flex; align-items: center; gap: 10px; width: fit-content; margin-top: 16px; }
+.contact-line > a.case-email, .contact-line > a.contact-email { margin: 0; }
+.copy-wrap { position: relative; display: inline-flex; flex: none; }
+.copy-button { display: inline-grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 1px solid currentColor; border-radius: 8px; background: transparent; color: inherit; cursor: pointer; opacity: .85; transition: opacity 160ms ease, background-color 160ms ease; }
+.copy-button:hover { opacity: 1; background: color-mix(in oklab, currentColor 12%, transparent); }
+.copy-button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; opacity: 1; }
+.copy-hint { position: absolute; left: 50%; bottom: calc(100% + 6px); translate: -50% 4px; padding: 3px 8px; border-radius: 6px; background: var(--ink); color: var(--paper); font: 0.75rem/1.4 var(--font-label); letter-spacing: .5px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 160ms ease, translate 160ms ease; }
+.copy-wrap.is-copied .copy-hint { opacity: 1; translate: -50% 0; }
+.copy-hint:empty { padding: 0; }
+.case-footer .copy-hint { background: var(--pond-light); color: var(--pond); }
+@media (prefers-reduced-motion: reduce) { .copy-button, .copy-hint { transition: none; } }
+@media (max-width: 760px) {
+  .case-footer-contact .contact-line, .vista-contact .contact-line { margin-inline: auto; }
+}

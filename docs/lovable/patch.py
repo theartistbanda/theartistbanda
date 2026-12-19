@@ -642,6 +642,71 @@ def patch_type(work: Path) -> None:
     _append_css(work, "type.css")
 
 
+# About footer, email links, copy buttons, story wash (Dipesh, 19 Dec 2026) ----
+
+def patch_about_footer(work: Path) -> None:
+    """About ends like a case study: the river painting behind the footer, "Back to the story" above it."""
+    rel = "src/routes/about.tsx"
+
+    def fix(t: str) -> str:
+        t = replace_once(t, 'import { createFileRoute } from "@tanstack/react-router";',
+                         'import { createFileRoute, Link } from "@tanstack/react-router";', rel)
+        t = replace_once(t, 'import { ArrowUpRight } from "lucide-react";',
+                         'import { ArrowLeft, ArrowUpRight } from "lucide-react";', rel)
+        return replace_once(
+            t,
+            '    <PageFooter id="about-footer" currentPath="/about" backToTop="#about-main" />\n',
+            '    <div className="case-ending about-ending">\n'
+            '      <img className="case-ending-art" src={painting.url} alt="" width={1536} height={2752} loading="eager" fetchPriority="low" decoding="async" aria-hidden="true" />\n'
+            '      <section className="case-next" aria-label="Continue exploring"><Link to="/"><ArrowLeft size={18} aria-hidden="true" /> Back to the story</Link></section>\n'
+            '      <PageFooter id="about-footer" currentPath="/about" backToTop="#about-main" />\n'
+            '    </div>\n', rel)
+    _edit(work / rel, fix)
+    _append_css(work, "about-footer.css")
+
+
+MAILTO = 'href="mailto:contact@dipeshgurav.com"'
+
+
+def patch_mail_tabs(work: Path) -> None:
+    """Every email link ("Let's talk", "Say hi", the address) opens the draft in a new tab (Dipesh: the button did nothing).
+
+    Runs after the copy buttons, whose anchors are the plain links."""
+    for rel, start in (("src/components/SiteHeader.tsx", "<a "),
+                       ("src/components/PageFooter.tsx", '<a className="case-hello" '),
+                       ("src/components/PageFooter.tsx", '<a className="case-email" '),
+                       ("src/components/Vista.tsx", '<a className="contact-cta" '),
+                       ("src/components/Vista.tsx", '<a className="contact-email" ')):
+        _edit(work / rel, lambda t, rel=rel, start=start: replace_once(
+            t, f"{start}{MAILTO}>", f'{start}{MAILTO} target="_blank" rel="noreferrer">', rel))
+
+
+COPY_IMPORT = 'import { CopyButton } from "./CopyButton";'
+
+
+def patch_copy_buttons(work: Path) -> None:
+    """A copy button in front of the email and the phone number; it says "Copied" when pressed."""
+    (work / "src/components/CopyButton.tsx").write_text((HERE / "patches/CopyButton.tsx").read_text())
+    for rel, cls in (("src/components/PageFooter.tsx", "case-email"), ("src/components/Vista.tsx", "contact-email")):
+        def fix(t: str, rel=rel, cls=cls) -> str:
+            t = replace_once(t, 'import { ProjectLink } from "./ProjectLink";',
+                             'import { ProjectLink } from "./ProjectLink";\n' + COPY_IMPORT, rel)
+            for value, label, href in (("contact@dipeshgurav.com", "email address", "mailto:contact@dipeshgurav.com"),
+                                       ("+44 7352 673152", "phone number", "tel:+447352673152")):
+                if f'<CopyButton value="{value}"' in t:  # already added (the link may have changed since)
+                    continue
+                link = f'<a className="{cls}" href="{href}">{value}</a>'
+                t = replace_once(t, link, f'<span className="contact-line"><CopyButton value="{value}" label="{label}" />{link}</span>', rel)
+            return t
+        _edit(work / rel, fix)
+    _append_css(work, "copy.css")
+
+
+def patch_story(work: Path) -> None:
+    """A light green layer over the painting in the story section, and upright story text."""
+    _append_css(work, "story.css")
+
+
 # Later tasks register more steps here.
 EXTRA_STEPS: list = [
     ("vite assets dir", patch_vite_config),
@@ -658,6 +723,10 @@ EXTRA_STEPS: list = [
     ("copy fixes", patch_copy),
     ("reveal speed", patch_reveal),
     ("footer layout", patch_footer_layout),
+    ("about footer", patch_about_footer),
+    ("copy buttons", patch_copy_buttons),
+    ("mail in a new tab", patch_mail_tabs),
+    ("story wash", patch_story),
     ("type scale", patch_type),
 ]
 
