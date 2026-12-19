@@ -53,6 +53,10 @@ class CheckPageTest(unittest.TestCase):
     def test_missing_local_file(self):
         self.assertIn("missing file: /assets/lovable/gone.webp", check(GOOD.replace("levelup-cover.webp", "gone.webp")))
 
+    def test_vercel_runtime_paths_not_missing(self):
+        page = GOOD.replace("</head>", '<script defer src="/_vercel/insights/script.js"></script></head>')
+        self.assertNotIn("missing file: /_vercel/insights/script.js", check(page))
+
     def test_retired_claims(self):
         cases = {"Nottingham": "Nottingham", "9 years": "9 years", "11 years": "11 years", "12+ years": "12+",
                  "WCAG 2.1": "WCAG 2.1", "used by millions": "millions", "Full right to work": "Full right to work",

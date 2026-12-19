@@ -27,7 +27,11 @@ def _attr(s: str) -> str:
     return html.escape(s, quote=True)
 
 
+ANALYTICS = '<script defer src="/_vercel/insights/script.js"></script>'
+
+
 def inject_seo(page: str, entry: dict) -> str:
+    page = page.replace(ANALYTICS, "")
     page = re.sub(r'<meta (?:property="og:(?:image|url)"|name="twitter:image") content="[^"]*"/?>', "", page)
     page = re.sub(r'<link rel="canonical" href="[^"]*"/?>', "", page)
     page = re.sub(r'<script type="application/ld\+json">.*?</script>', "", page, flags=re.S)
@@ -42,7 +46,8 @@ def inject_seo(page: str, entry: dict) -> str:
             f'<meta property="og:url" content="{url}"/>'
             f'<meta property="og:image" content="{img}"/>'
             f'<meta name="twitter:image" content="{img}"/>'
-            + "".join(f'<script type="application/ld+json">{block}</script>' for block in entry["jsonld"]))
+            + "".join(f'<script type="application/ld+json">{block}</script>' for block in entry["jsonld"])
+            + ANALYTICS)
     return page.replace("</head>", tags + "</head>", 1)
 
 

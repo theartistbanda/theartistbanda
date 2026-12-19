@@ -27,11 +27,15 @@ class InjectSeoTest(unittest.TestCase):
         self.assertEqual(out.count('name="twitter:image"'), 1)
         self.assertIn('<meta name="description" content="Today&#x27;s words &amp; more"/>', out)
         self.assertNotIn("Lovable words", out)
-        self.assertIn('<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork"}</script></head>', out)
+        self.assertIn('<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CreativeWork"}</script><script defer src="/_vercel/insights/script.js"></script></head>', out)
 
     def test_inject_seo_twice_is_stable(self):
         once = pr.inject_seo(PAGE, ENTRY)
         self.assertEqual(pr.inject_seo(once, ENTRY), once)
+
+    def test_inject_seo_adds_vercel_analytics_once(self):
+        out = pr.inject_seo(pr.inject_seo(PAGE, ENTRY), ENTRY)
+        self.assertEqual(out.count('<script defer src="/_vercel/insights/script.js"></script>'), 1)
 
 
 if __name__ == "__main__":

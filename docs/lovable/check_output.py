@@ -74,6 +74,8 @@ def check_page(html: str, path: str, exists) -> list[str]:
     for ref in sorted(set(REF.findall(html))):
         if ref.startswith("/__l5e/"):
             problems.append(f"Lovable server path: {ref}")
+        elif ref.startswith("/_vercel/"):
+            pass  # served by Vercel at runtime (Web Analytics), never a file in the repo
         elif re.search(r"\.[a-z0-9]{2,5}$", ref) and not exists(ref):
             problems.append(f"missing file: {ref}")
     for pattern, term, allowed in RETIRED:

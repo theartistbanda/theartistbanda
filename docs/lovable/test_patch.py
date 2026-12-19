@@ -152,5 +152,19 @@ class ViteConfigTest(unittest.TestCase):
             self.assertIn('export default defineConfig({\n  vite: { build: { assetsDir: "_lovable" } },', text)
 
 
+class ContactAnchorTest(unittest.TestCase):
+    def test_contact_anchor_on_footer_and_home(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Path(tmp) / "w"
+            shutil.copytree(Path(__file__).resolve().parent / "app/src", w / "src")
+            patch.patch_contact_anchor(w)
+            patch.patch_contact_anchor(w)
+            foot = (w / "src/components/PageFooter.tsx").read_text()
+            self.assertEqual(foot.count('<div className="case-footer-contact" id="contact">'), 1)
+            vista = (w / "src/components/Vista.tsx").read_text()
+            self.assertEqual(vista.count('<section id="contact" className="vista-contact reveal"'), 1)
+            self.assertIn(("contact anchor", patch.patch_contact_anchor), patch.EXTRA_STEPS)
+
+
 if __name__ == "__main__":
     unittest.main()

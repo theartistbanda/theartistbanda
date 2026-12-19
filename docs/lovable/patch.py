@@ -228,6 +228,18 @@ def patch_motion_toggle(work: Path) -> None:
     _edit(css, lambda t: t if extra in t else t + extra)
 
 
+# Contact anchor -------------------------------------------------------------
+
+def patch_contact_anchor(work: Path) -> None:
+    """/about#contact (the 16 TaskGPT product pages) and /#contact land on a contact block again."""
+    _edit(work / "src/components/PageFooter.tsx", lambda t: replace_once(
+        t, '<div className="case-footer-contact">', '<div className="case-footer-contact" id="contact">',
+        "src/components/PageFooter.tsx"))
+    _edit(work / "src/components/Vista.tsx", lambda t: replace_once(
+        t, '<section className="vista-contact reveal"', '<section id="contact" className="vista-contact reveal"',
+        "src/components/Vista.tsx"))
+
+
 # Build output ---------------------------------------------------------------
 
 def patch_vite_config(work: Path) -> None:
@@ -242,6 +254,7 @@ EXTRA_STEPS: list = [
     ("vite assets dir", patch_vite_config),
     ("taskgpt product links", patch_taskgpt_links),
     ("motion pause", patch_motion_toggle),
+    ("contact anchor", patch_contact_anchor),
 ]
 
 
