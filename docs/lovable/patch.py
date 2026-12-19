@@ -118,6 +118,8 @@ def apply_emdash_table(work: Path, table: list[dict]) -> None:
         p = work / e["file"]
         if not p.exists() and any(f"/case-{s}." in e["file"] for s in PARKED_SLUGS):
             continue  # removed by patch_parked on an earlier run
+        if e["old"].startswith("study.") and p.exists() and _head_is_literal(p.read_text()):
+            continue  # this title became plain text in patch_route_heads on an earlier run
         _edit(p, lambda t, e=e: t.replace(e["old"], e["new"]) if e["old"] in t else replace_once(t, e["old"], e["new"], e["file"]))
 
 
@@ -310,6 +312,72 @@ def patch_fonts(work: Path) -> None:
     _edit(css, lambda t: t if faces in t else t + "\n" + faces)
 
 
+# Literal case heads ----------------------------------------------------------
+
+HEAD_CASES = "levelup evaluateus taskgpt-full yourhour jego earlyfoods repos-pay aatmnirbhar".split()
+_STUDY_MARK = "export const study: StudyContent = "
+
+
+def _study_json(path: Path) -> dict:
+    t = path.read_text()
+    if _STUDY_MARK not in t:
+        raise PatchError(f"{path.name}: no '{_STUDY_MARK.strip()}'")
+    return json.loads(t[t.index(_STUDY_MARK) + len(_STUDY_MARK):].strip().rstrip(";"))
+
+
+def _head_is_literal(route_text: str) -> bool:
+    if "head:" not in route_text or "component:" not in route_text:
+        return False
+    head = route_text[route_text.index("head:"):route_text.index("component:")]
+    return not re.search(r"\bstudy\.", head)
+
+
+def _nullish(d: dict, a: str, b: str):
+    return d[a] if d.get(a) is not None else d.get(b)
+
+
+# The head() expressions Lovable's case routes use, evaluated the way JavaScript would.
+HEAD_EXPRS = {
+    'study.name + " case study | Dipesh Gurav"': lambda d: d["name"] + " case study | Dipesh Gurav",
+    "study.subtitle ?? study.intro": lambda d: _nullish(d, "subtitle", "intro"),
+    "study.title ?? study.name": lambda d: _nullish(d, "title", "name"),
+    "study.cover?.src": lambda d: (d.get("cover") or {}).get("src"),
+}
+
+
+def patch_route_heads(work: Path) -> None:
+    """Case routes get their title and description as plain text, like Maestro's already do.
+
+    While head() read from the study object, the router had to keep every case study's full
+    text in the main script that every page loads. With literal strings the text moves into
+    each page's own chunk. Values are computed from the same fields; an expression we don't
+    know stops the build.
+    """
+    for slug in HEAD_CASES:
+        rel = f"src/routes/case-{slug}.tsx"
+        route = work / rel
+        text = route.read_text()
+        if "head:" not in text or "component:" not in text:
+            raise PatchError(f"{rel}: head or component not found")
+        start, end = text.index("head:"), text.index("component:")
+        head = text[start:end]
+        if not re.search(r"\bstudy\.", head):
+            continue  # already literal
+        data = _study_json(work / f"src/lib/case-{slug}.ts")
+
+        def lit(m: re.Match) -> str:
+            expr = m.group(2).strip()
+            if expr not in HEAD_EXPRS:
+                raise PatchError(f"{rel}: unknown head expression: {expr}")
+            value = HEAD_EXPRS[expr](data)
+            return m.group(1) + ("undefined" if value is None else json.dumps(value, ensure_ascii=False)) + m.group(3)
+
+        new_head = re.sub(r'((?:title|content): )(study[^}]*?)( \})', lit, head)
+        if re.search(r"\bstudy\.", new_head):
+            raise PatchError(f"{rel}: head still reads the study object")
+        route.write_text(text[:start] + new_head + text[end:])
+
+
 # Build output ---------------------------------------------------------------
 
 def patch_vite_config(work: Path) -> None:
@@ -328,6 +396,7 @@ EXTRA_STEPS: list = [
     ("label in name", patch_label_in_name),
     ("parked cases", patch_parked),
     ("self-hosted fonts", patch_fonts),
+    ("literal case heads", patch_route_heads),
 ]
 
 

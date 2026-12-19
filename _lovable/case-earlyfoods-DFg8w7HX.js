@@ -1,1 +1,0 @@
-import{s as e,u as t}from"./index-LEFJGYY8.js";import{t as n}from"./CaseStudy-BpDwIZ7f.js";var r=t(),i=()=>(0,r.jsx)(n,{content:e});export{i as component};

@@ -232,5 +232,33 @@ class FontsTest(unittest.TestCase):
             self.assertEqual((here.parent.parent / "assets/lovable/fonts" / n).read_bytes()[:4], b"wOF2", n)
 
 
+class RouteHeadsTest(unittest.TestCase):
+    SLUGS = "levelup evaluateus taskgpt-full yourhour jego earlyfoods repos-pay aatmnirbhar".split()
+
+    def test_case_heads_are_literal_so_text_leaves_the_main_script(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Path(tmp) / "w"
+            shutil.copytree(Path(__file__).resolve().parent / "app", w, ignore=shutil.ignore_patterns("node_modules"))
+            patch.apply_all(w)
+            for slug in self.SLUGS:
+                route = (w / f"src/routes/case-{slug}.tsx").read_text()
+                head = route[route.index("head:"):route.index("component:")]
+                self.assertNotRegex(head, r"\bstudy\.", slug)
+                study = patch._study_json(w / f"src/lib/case-{slug}.ts")
+                self.assertIn("{ title: " + json.dumps(study["name"] + " case study | Dipesh Gurav") + " }", head, slug)
+                self.assertIn('{ name: "description", content: ' + json.dumps(study["subtitle"] if study.get("subtitle") is not None else study["intro"]) + " }", head, slug)
+                self.assertIn("component: () => <CaseStudy content={study} />", route, slug)
+            self.assertIn(("literal case heads", patch.patch_route_heads), patch.EXTRA_STEPS)
+
+    def test_unknown_head_template_stops_the_build(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = Path(tmp) / "w"
+            shutil.copytree(Path(__file__).resolve().parent / "app/src", w / "src")
+            r = w / "src/routes/case-jego.tsx"
+            r.write_text(r.read_text().replace("study.subtitle ?? study.intro", "study.tagline", 1))
+            with self.assertRaises(patch.PatchError):
+                patch.patch_route_heads(w)
+
+
 if __name__ == "__main__":
     unittest.main()
