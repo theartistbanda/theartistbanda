@@ -736,13 +736,14 @@ class AboutEditsTest(unittest.TestCase):
             # Taken out (Dipesh, 19 Dec 2026).
             for skill in ("Experimentation", "Multi-audience Platforms", "Motion", "Motion Design", "Cross-cultural", "Product Strategy"):
                 self.assertNotIn(f'"{skill}"', page, skill)
-            # Notable, in his words (Dipesh, 19 Dec 2026), the rest as they were; no Repos Pay line.
-            for line in ("<li>AI enterprise suite with around 35k active users across 14 countries</li>",
-                         "<li>Built and scaled design systems</li>", "<li>YourHour · 4.6★ · 1M+ downloads</li>",
-                         "<li>LevelUp at AWS Summit London 2025</li>", "<li>300+ research sessions on YourHour</li>",
-                         "<li>Problem discovery survey of 400 customers</li>"):
-                self.assertEqual(page.count(line), 1, line)
-            for gone in ("Repos Pay for Repos Energy", "TaskUs product suite", "Nearly 400 customer survey"):
+            # Notable, in his words and his order (Dipesh, 19 Dec 2026); no Repos Pay line.
+            notable = ("<ul><li>YourHour · 4.6★ · 1M+ downloads</li><li>300+ research sessions on YourHour</li>"
+                       "<li>LevelUp at AWS Summit London 2025</li>"
+                       "<li>TaskGPT Suite with around 35k active users across 14 countries</li>"
+                       "<li>Built and scaled design systems</li>"
+                       "<li>EarlyFoods problem discovery survey of 394 customers</li></ul>")
+            self.assertEqual(page.count("<h2>Notable</h2>" + notable), 1)
+            for gone in ("Repos Pay for Repos Energy", "AI enterprise suite", "of 400 customers"):
                 self.assertNotIn(gone, page)
             # Skills: a full-width row, the ten most relevant always shown, the rest behind a button.
             self.assertEqual(page.count('<section className="about-skills-row" aria-labelledby="skills-title">'), 1)

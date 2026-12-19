@@ -829,9 +829,12 @@ def patch_hand_font(work: Path) -> None:
 # About, story and image viewer (Dipesh, 19 Dec 2026) --------------------------
 
 ABOUT_DESCRIPTION = "Dipesh Gurav, Lead Product Designer in London: 12 years in design, enterprise AI tools for around 35,000 people a day and YourHour (1M+ downloads)."
-# Notable lines in Dipesh's words (19 Dec 2026), spelling fixed.
-NOTABLE_FIRST = ("AI enterprise suite with around 35k active users across 14 countries", "Built and scaled design systems")
-NOTABLE_LAST = "Problem discovery survey of 400 customers"
+# Notable lines in Dipesh's words and order (19 Dec 2026). He chose "TaskGPT Suite" for the 35k line.
+NOTABLE_KEPT = ("YourHour · 4.6★ · 1M+ downloads", "300+ research sessions on YourHour", "LevelUp at AWS Summit London 2025")
+NOTABLE = (NOTABLE_KEPT[0], NOTABLE_KEPT[1], NOTABLE_KEPT[2],
+           "TaskGPT Suite with around 35k active users across 14 countries",
+           "Built and scaled design systems",
+           "EarlyFoods problem discovery survey of 394 customers")
 # Skills Dipesh took out (19 Dec 2026), and the ten always shown, most relevant first.
 SKILLS_REMOVED = {"Experimentation", "Multi-audience Platforms", "Motion", "Motion Design", "Cross-cultural", "Product Strategy"}
 SKILLS_FIRST = ("AI Interfaces", "Design Systems", "Behavioural UX", "User Research", "Data-dense Enterprise UX",
@@ -899,14 +902,14 @@ def patch_about_edits(work: Path) -> None:
         t = re.sub(r'\n[ \t]*<section className="about-proud".*?</section>(?=\n)', "", t, count=1)
         t = t.replace('import { ArrowUpRight } from "lucide-react";\n', "")
         t = t.replace('import { ProjectLink } from "@/components/ProjectLink";\n', "")
-        # Notable (Dipesh, 19 Dec 2026): the suite's reach (rule 7), the design system as he describes it
-        # (rule 12), and EarlyFoods' survey replies, never interviews (rule 8).
-        t = _swap(t, "<li>Aatmnirbhar Bharat mark, used on Indian-made goods</li>", "".join(f"<li>{s}</li>" for s in NOTABLE_FIRST),
-                  lambda s: NOTABLE_FIRST[0] in s, rel)
-        t = _swap(t, "<li>Repos Pay for Repos Energy, credit for fuel delivery</li>", "",
-                  lambda s: "Repos Pay for Repos Energy" not in s, rel)
-        t = replace_once(t, "<li>300+ research sessions on YourHour</li>",
-                         f"<li>300+ research sessions on YourHour</li><li>{NOTABLE_LAST}</li>", rel)
+        # Notable in Dipesh's words and order (19 Dec 2026). The three lines kept from Lovable must still be there.
+        m = re.search(r"<h2>Notable</h2><ul>(.*?)</ul>", t)
+        if not m:
+            raise PatchError(f"{rel}: Notable list not found")
+        missing = [s for s in NOTABLE_KEPT if f"<li>{s}</li>" not in m.group(1)]
+        if missing:
+            raise PatchError(f"{rel}: Notable lines changed in Lovable: {missing}")
+        t = t[:m.start(1)] + "".join(f"<li>{s}</li>" for s in NOTABLE) + t[m.end(1):]
         t = _skills_row(t, rel)
         t = replace_once(t, 'import { SiteHeader } from "@/components/SiteHeader";\n',
                          'import { SiteHeader } from "@/components/SiteHeader";\nimport { SkillsList } from "@/components/SkillsList";\n', rel)
