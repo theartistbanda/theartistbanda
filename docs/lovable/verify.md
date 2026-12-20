@@ -100,6 +100,15 @@ whole on large screens and drawn wider than the screen on phones, so none was cr
 - Footer text 4.81:1 or better at 320 to 2560; About's "Back to the story" 5.95:1 or better (was 4.33:1
   near 1024px). axe clean on all 22, no sideways scroll, Safari's engine with the same fonts.
 
+## Story cards, lazy glide (20 Dec 2026)
+
+- Homepage: nine case study cards (five under the Mindefy paragraph, four under TaskUs), each linking to
+  its study, also in the saved HTML. Five across at 1440, two columns at 390 and 320.
+- Glide in Chrome and Safari's engine: one 600px wheel moves 282px (Chrome) by 300 ms and settles at 450 by
+  about 2 s; five separate scrolls move five times; a 60-event trackpad stream moves about 1,700px; Motion
+  off scrolls natively. About uses the same glide.
+- axe clean on all 22, no sideways scroll at 390 and 320, no script errors.
+
 ## Not checked locally
 
 - Vercel redirects (`vercel.json`): check on the preview deployment.
