@@ -133,6 +133,14 @@ class TaskgptAndMotionTest(unittest.TestCase):
             self.assertIn('dataset.motion === "off"', glide)  # the Motion button turns it off
             self.assertIn("(prefers-reduced-motion: reduce)", glide)
             self.assertIn("passive: false", glide)
+            # Step scrolling try-out (Dipesh, 20 Dec 2026): homepage only, one section per gesture.
+            self.assertIn('import { startStepScroll } from "./step-scroll";', mt)
+            self.assertIn("startStepScroll();", mt)
+            step = (w / "src/components/step-scroll.ts").read_text()
+            self.assertIn('dataset.motion === "off"', step)
+            self.assertIn("(prefers-reduced-motion: reduce)", step)
+            self.assertIn(".vista-story", step)
+            self.assertIn("capture: true", step)
             css = (w / "src/styles.css").read_text()
             self.assertIn('html[data-motion="off"]', css)
             self.assertIn("animation-play-state: paused", css)
@@ -840,6 +848,39 @@ class StoryTweaksTest(unittest.TestCase):
         phone = css[css.index("@media (max-width: 760px)"):]
         self.assertIn(".footer-cases { order: 1; }", phone)
         self.assertIn(".footer-menu { order: 2; }", phone)
+
+
+class StoryCardsTest(unittest.TestCase):
+    """Try-out (Dipesh, 20 Dec 2026): the case studies show as cards under the paragraph that names
+    them, so the work is seen without hovering; the story lines sit closer together."""
+
+    def test_cards_under_their_paragraphs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = _src_copy(tmp)
+            patch.patch_story_tweaks(w)
+            patch.patch_story_cards(w)
+            patch.patch_story_cards(w)
+            vista = (w / "src/components/Vista.tsx").read_text()
+            self.assertEqual(vista.count("function StoryCards("), 1)
+            mindefy = '<StoryCards names={["YourHour", "JEGO", "EarlyFoods", "Repos Pay", "Aatmnirbhar"]} />'
+            taskus = '<StoryCards names={["TaskGPT", "Maestro", "EvaluateUs", "LevelUp"]} />'
+            self.assertEqual(vista.count(mindefy), 1)
+            self.assertEqual(vista.count(taskus), 1)
+            # each set sits right after the paragraph that names them, inside the same entry
+            self.assertIn("that ended up on Indian-made goods.</p>\n              " + mindefy, vista)
+            self.assertIn("each fell by 20%.</p>\n              " + taskus, vista)
+            # the name links open the study; the hover popup is gone (the cards show the same thing)
+            self.assertNotIn("onPointerEnter={hover}", vista)
+            self.assertNotIn("onClick={tap}", vista)
+            extra = (PATCHES / "story-cards.css").read_text()
+            self.assertEqual((w / "src/styles.css").read_text().count(extra), 1)
+            self.assertIn(".story-cards {", extra)
+            self.assertIn("prefers-reduced-motion: reduce", extra)
+            heights = [float(x) for x in re.findall(r"line-height:\s*([\d.]+)", extra)]
+            self.assertTrue(heights and max(heights) < 1.55, heights)
+            self.assertNotRegex(extra, r"font-size:[^;]*\dpx")  # rem only
+            names = [name for name, _ in patch.EXTRA_STEPS]
+            self.assertLess(names.index("story tweaks"), names.index("story cards"))
 
 
 class LightboxTest(unittest.TestCase):

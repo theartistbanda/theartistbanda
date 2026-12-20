@@ -268,6 +268,7 @@ def patch_taskgpt_links(work: Path) -> None:
 def patch_motion_toggle(work: Path) -> None:
     (work / "src/components/MotionToggle.tsx").write_text((HERE / "patches/MotionToggle.tsx").read_text())
     (work / "src/components/glide.ts").write_text((HERE / "patches/glide.ts").read_text())
+    (work / "src/components/step-scroll.ts").write_text((HERE / "patches/step-scroll.ts").read_text())
     ws = work / "src/components/WaterSound.tsx"
 
     def fix(t: str) -> str:
@@ -981,6 +982,54 @@ def patch_story_tweaks(work: Path) -> None:
     _append_css(work, "story-tweaks.css")
 
 
+STORY_CARDS = """
+// Added by docs/lovable/patch.py (try-out, Dipesh, 20 Dec 2026): the case studies a paragraph names,
+// shown as cards right under it, so the work is seen without hovering.
+function StoryCards({ names }: { names: string[] }) {
+  return (
+    <ul className="story-cards">
+      {names.map((name, i) => {
+        const card = cards.find((item) => item.name === name);
+        if (!card) return null;
+        return (
+          <li key={name} style={{ "--n": i } as CSSProperties}>
+            <ProjectLink className="story-card" href={card.href}>
+              <img src={card.image} alt="" width={320} height={200} loading="lazy" />
+              <strong>{card.name}</strong>
+              <span>{card.description}</span>
+            </ProjectLink>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+"""
+STORY_HOVER = (' data-testid="vista-project" onPointerEnter={hover} onPointerMove={hover} onPointerLeave={leave}'
+               ' onFocus={focus} onBlur={() => { if (!pinned) setOpen(false); }} onClick={tap}>')
+
+
+def patch_story_cards(work: Path) -> None:
+    """Try-out (Dipesh, 20 Dec 2026): "show visual work as soon as possible while keeping a character".
+    Each paragraph that names case studies is followed, in the same entry, by their cards (image, name,
+    line), tilted like the old hover popup; the names in the text still open the study, but without the
+    popup, which showed the same card. The story lines sit closer together (patches/story-cards.css)."""
+    rel = "src/components/Vista.tsx"
+    mindefy = '<StoryCards names={["YourHour", "JEGO", "EarlyFoods", "Repos Pay", "Aatmnirbhar"]} />'
+    taskus = '<StoryCards names={["TaskGPT", "Maestro", "EvaluateUs", "LevelUp"]} />'
+
+    def fix(t: str) -> str:
+        t = replace_once(t, "const footerCases = cards.filter((card) => !HIDDEN_FROM_FOOTER.has(card.name));\n",
+                         "const footerCases = cards.filter((card) => !HIDDEN_FROM_FOOTER.has(card.name));\n" + STORY_CARDS, rel)
+        t = replace_once(t, "that ended up on Indian-made goods.</p>\n",
+                         "that ended up on Indian-made goods.</p>\n              " + mindefy + "\n", rel)
+        t = replace_once(t, "each fell by 20%.</p>\n",
+                         "each fell by 20%.</p>\n              " + taskus + "\n", rel)
+        return _swap(t, STORY_HOVER, ' data-testid="vista-project">', lambda s: "onClick={tap}" not in s, rel)
+    _edit(work / rel, fix)
+    _append_css(work, "story-cards.css")
+
+
 def patch_lightbox(work: Path) -> None:
     """Phones: a case study image opens full screen, with pinch and double-tap zoom, drag to pan
     and a close button at the top right (patches/ZoomImage.tsx, patches/lightbox.css)."""
@@ -1030,6 +1079,7 @@ EXTRA_STEPS: list = [
     ("hand font", patch_hand_font),
     ("about edits", patch_about_edits),
     ("story tweaks", patch_story_tweaks),
+    ("story cards", patch_story_cards),
     ("lightbox", patch_lightbox),
     ("back to top", patch_back_to_top),
     ("footer home", patch_footer_home),
