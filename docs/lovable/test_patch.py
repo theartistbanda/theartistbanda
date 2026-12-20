@@ -133,14 +133,10 @@ class TaskgptAndMotionTest(unittest.TestCase):
             self.assertIn('dataset.motion === "off"', glide)  # the Motion button turns it off
             self.assertIn("(prefers-reduced-motion: reduce)", glide)
             self.assertIn("passive: false", glide)
-            # Step scrolling try-out (Dipesh, 20 Dec 2026): homepage only, one section per gesture.
-            self.assertIn('import { startStepScroll } from "./step-scroll";', mt)
-            self.assertIn("startStepScroll();", mt)
-            step = (w / "src/components/step-scroll.ts").read_text()
-            self.assertIn('dataset.motion === "off"', step)
-            self.assertIn("(prefers-reduced-motion: reduce)", step)
-            self.assertIn(".vista-story", step)
-            self.assertIn("capture: true", step)
+            # Step scrolling was tried and dropped (Dipesh, 20 Dec 2026: it didn't move); a lazier glide instead.
+            self.assertNotIn("step-scroll", mt)
+            self.assertFalse((w / "src/components/step-scroll.ts").exists())
+            self.assertIn("Math.exp(-dt / LAG)", glide)  # time-based, so 60 and 120 Hz screens glide alike
             css = (w / "src/styles.css").read_text()
             self.assertIn('html[data-motion="off"]', css)
             self.assertIn("animation-play-state: paused", css)

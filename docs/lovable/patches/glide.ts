@@ -1,10 +1,12 @@
-// Added by docs/lovable/patch.py (dipeshgurav.com): a gentle glide for mouse wheels and trackpads
-// (Dipesh, 20 Dec 2026). The page moves the moment you scroll, then eases into place, and each scroll
-// travels a little less far, so a fast flick can't jump past the story. Phones keep native touch
-// scrolling. Off with "reduce motion", with the Motion button, inside anything that scrolls by
-// itself, and while a dialog holds the page still. Keyboard, scrollbar and link scrolls are left alone.
+// Added by docs/lovable/patch.py (dipeshgurav.com): a gentle, lazy glide for mouse wheels and
+// trackpads on every page (Dipesh, 20 Dec 2026). The page starts moving the moment you scroll, then
+// drifts into place, and each scroll travels a little less far, so a fast flick can't jump past the
+// story. Timed by the clock, not by screen frames, so 60 Hz and 120 Hz screens glide alike. Phones
+// keep native touch scrolling. Off with "reduce motion", with the Motion button, inside anything that
+// scrolls by itself, and while a dialog holds the page still. Keyboard, scrollbar and link scrolls
+// are left alone.
 
-const EASE = 0.08; // share of the remaining distance covered each frame: lower is slower and softer
+const LAG = 320; // ms for the page to cover about two thirds of the way: higher is lazier
 const DISTANCE = 0.75; // share of the browser's own distance for each scroll
 
 let started = false;
@@ -14,8 +16,10 @@ export function startGlide() {
   started = true;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   let target = window.scrollY;
+  let pos = window.scrollY; // the glide's own position, kept in fractions of a pixel
   let frame = 0;
-  let placed = -1; // where the glide last put the page; -1 between glides
+  let last = 0;
+  let placed = -1; // where the browser put the page after the glide's last move; -1 between glides
 
   const off = () =>
     reduce.matches || document.documentElement.dataset.motion === "off" || document.body.hasAttribute("data-scroll-locked");
@@ -30,20 +34,30 @@ export function startGlide() {
     return false;
   };
 
-  const step = () => {
-    const y = window.scrollY;
-    if (placed >= 0 && Math.abs(y - placed) > 2) {
+  const stop = () => {
+    frame = 0;
+    last = 0;
+    placed = -1;
+  };
+
+  const step = (now: number) => {
+    if (placed >= 0 && Math.abs(window.scrollY - placed) > 2) {
       // Something else moved the page (a key, the scrollbar, a link): follow it.
-      target = y;
-      frame = 0;
-      placed = -1;
+      target = pos = window.scrollY;
+      stop();
       return;
     }
-    const next = y + (target - y) * EASE;
-    const done = Math.abs(target - next) < 0.5;
-    window.scrollTo({ top: done ? target : next, behavior: "instant" });
-    placed = done ? -1 : window.scrollY;
-    frame = done ? 0 : requestAnimationFrame(step);
+    const dt = last ? Math.min(64, now - last) : 16;
+    last = now;
+    pos += (target - pos) * (1 - Math.exp(-dt / LAG));
+    const done = Math.abs(target - pos) < 0.5;
+    if (done) pos = target;
+    window.scrollTo({ top: pos, behavior: "instant" });
+    if (done) stop();
+    else {
+      placed = window.scrollY;
+      frame = requestAnimationFrame(step);
+    }
   };
 
   window.addEventListener(
@@ -54,12 +68,9 @@ export function startGlide() {
       if (scrollsItself(event.target, event.deltaY)) return;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? window.innerHeight : 1;
       event.preventDefault();
-      if (!frame) target = window.scrollY;
+      if (!frame) target = pos = window.scrollY;
       target = Math.max(0, Math.min(bottom(), target + event.deltaY * unit * DISTANCE));
-      if (!frame) {
-        placed = -1;
-        frame = requestAnimationFrame(step);
-      }
+      if (!frame) frame = requestAnimationFrame(step);
     },
     { passive: false },
   );

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { startGlide } from "./glide";
-import { startStepScroll } from "./step-scroll";
 
 // Added by docs/lovable/patch.py (dipeshgurav.com): WCAG 2.2.2 asks for a way to pause
 // motion that runs longer than five seconds. Pauses the leaves, mist, water and birds;
@@ -14,7 +13,6 @@ export function MotionToggle() {
     setOn(!off);
     document.documentElement.dataset.motion = off ? "off" : "on";
     startGlide();
-    startStepScroll();
   }, []);
 
   const toggle = () => {
