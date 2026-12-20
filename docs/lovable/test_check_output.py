@@ -51,8 +51,8 @@ class CheckPageTest(unittest.TestCase):
         self.assertIn("Google Fonts link (fonts are self-hosted)", check(page))
 
     def test_dg_favicon_required(self):
-        self.assertIn("favicon is not the DG one (/assets/favicon.svg)", check(GOOD.replace('href="/assets/favicon.svg"', 'href="/favicon.svg"')))
-        self.assertIn("favicon is not the DG one (/assets/favicon.svg)", check(GOOD.replace('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"/>', '')))
+        self.assertIn("favicon is not the site one (/assets/favicon.svg)", check(GOOD.replace('href="/assets/favicon.svg"', 'href="/favicon.svg"')))
+        self.assertIn("favicon is not the site one (/assets/favicon.svg)", check(GOOD.replace('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"/>', '')))
 
     def test_no_hydration_script(self):
         self.assertIn("no app script in /_lovable/", check(GOOD.replace("/_lovable/index-x.js", "/other.js")))

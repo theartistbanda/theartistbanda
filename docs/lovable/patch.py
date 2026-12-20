@@ -454,10 +454,10 @@ def patch_vite_config(work: Path) -> None:
         'export default defineConfig({\n  vite: { build: { assetsDir: "_lovable" } },\n', "vite.config.ts"))
 
 
-# DG favicon -----------------------------------------------------------------
+# Site favicon (Dipesh's portrait since 20 Dec 2026) -------------------------------
 
 def patch_favicon(work: Path) -> None:
-    """Every page shows Dipesh's DG favicon (assets/favicon.svg), as the TaskGPT product pages do."""
+    """Every page shows the site favicon (assets/favicon.svg, Dipesh's portrait since 20 Dec 2026), as the TaskGPT product pages do."""
     rel = "src/routes/__root.tsx"
     _edit(work / rel, lambda t: t if 'href: "/assets/favicon.svg"' in t else replace_once(
         t, '{ rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },',

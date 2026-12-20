@@ -6,7 +6,7 @@
 - `app/`: the Lovable download, as downloaded. Never edit it by hand.
 - `patch.py`: our changes, reapplied on every build: paths, text fixes, TaskGPT product links, motion
   pause, contact anchor, button names, parked pages, self-hosted fonts, literal case titles,
-  the DG favicon, the footer painting placed as on the homepage (`patches/footer-art.css`), real tables, the water sound
+  the site favicon (his portrait, `docs/favicon/`), the footer painting placed as on the homepage (`patches/footer-art.css`), real tables, the water sound
   (15% to 30%, plus a stream: `patches/water-stream.ts`), Motion-off entrances, copy fixes,
   faster reveals (`patches/reveal.css`), the footer layout (`patches/footer-layout.css`) and the
   About footer, copy buttons (`patches/CopyButton.tsx`, `patches/copy.css`), email links in a new tab,
