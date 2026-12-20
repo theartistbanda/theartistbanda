@@ -267,6 +267,7 @@ def patch_taskgpt_links(work: Path) -> None:
 
 def patch_motion_toggle(work: Path) -> None:
     (work / "src/components/MotionToggle.tsx").write_text((HERE / "patches/MotionToggle.tsx").read_text())
+    (work / "src/components/glide.ts").write_text((HERE / "patches/glide.ts").read_text())
     ws = work / "src/components/WaterSound.tsx"
 
     def fix(t: str) -> str:

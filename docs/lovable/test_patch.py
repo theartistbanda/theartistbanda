@@ -126,6 +126,13 @@ class TaskgptAndMotionTest(unittest.TestCase):
             self.assertIn('sessionStorage.getItem("motion")', mt)
             self.assertIn("document.documentElement.dataset.motion", mt)
             self.assertIn("aria-pressed", mt)
+            # Gentle wheel glide (Dipesh, 20 Dec 2026), started with the Motion button on every page.
+            self.assertIn('import { startGlide } from "./glide";', mt)
+            self.assertIn("startGlide();", mt)
+            glide = (w / "src/components/glide.ts").read_text()
+            self.assertIn('dataset.motion === "off"', glide)  # the Motion button turns it off
+            self.assertIn("(prefers-reduced-motion: reduce)", glide)
+            self.assertIn("passive: false", glide)
             css = (w / "src/styles.css").read_text()
             self.assertIn('html[data-motion="off"]', css)
             self.assertIn("animation-play-state: paused", css)
