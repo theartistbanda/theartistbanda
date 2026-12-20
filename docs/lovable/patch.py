@@ -882,6 +882,27 @@ def patch_back_to_top(work: Path) -> None:
     _edit(work / head, lambda t: replace_once(t, "<header ref={header} className=", '<header id="top" ref={header} className=', head))
 
 
+_NAV = r'\n[ \t]*<nav [^>]*className="footer-column footer-{}"[^>]*>.*?</nav>'
+
+
+def patch_footer_order(work: Path) -> None:
+    """Case Studies come before Menu in the footer markup (Dipesh, 20 Dec 2026), so screen readers and
+    the Tab key meet them in the order shown; patches/footer-order.css places them at every width."""
+    for rel in ("src/components/Vista.tsx", "src/components/PageFooter.tsx"):
+        def fix(t: str, rel: str = rel) -> str:
+            menu = re.search(_NAV.format("menu"), t, re.S)
+            cases = re.search(_NAV.format("cases"), t, re.S)
+            if not menu or not cases:
+                raise PatchError(f"{rel}: footer columns not found")
+            if cases.start() < menu.start():
+                return t
+            if menu.end() != cases.start():
+                raise PatchError(f"{rel}: Menu and Case Studies are no longer side by side")
+            return t[:menu.start()] + cases.group(0) + menu.group(0) + t[cases.end():]
+        _edit(work / rel, fix)
+    _append_css(work, "footer-order.css")
+
+
 FOOTER_HOME = '<Link to="/" activeOptions={{ exact: true }}>Home</Link>\n            '
 
 
@@ -926,6 +947,20 @@ def patch_about_edits(work: Path) -> None:
     _append_css(work, "about-facts.css")
 
 
+PREVIEW_BODY = (
+    '            <img src={shown.image} alt="" width={320} height={200} />\n'
+    '            <strong>{shown.name}</strong>\n'
+    '            <span>{shown.description}</span>\n'
+    '            {pinned && open && <ProjectLink className="vista-preview-open" href={shown.href} target="_blank" rel="noreferrer">'
+    'Open case study <ArrowUpRight size={15} aria-hidden="true" /></ProjectLink>}\n')
+PREVIEW_CARD = (
+    '            <ProjectLink className="vista-preview-card" href={shown.href} tabIndex={pinned && open ? undefined : -1} target="_blank" rel="noreferrer">\n'
+    '              <img src={shown.image} alt="" width={320} height={200} />\n'
+    '              <strong>{shown.name}</strong>\n'
+    '              <span>{shown.description}</span>\n'
+    '            </ProjectLink>\n')
+
+
 def patch_story_tweaks(work: Path) -> None:
     """Only links to case studies are underlined in the story (Dipesh: "a call centre" opened nothing,
     and would teach people that the underlined words do nothing); no football by "Say hi"; the phone
@@ -936,8 +971,11 @@ def patch_story_tweaks(work: Path) -> None:
         t = _swap(t, '<span className="vista-link">a call centre</span>', "a call centre",
                   lambda s: "It started in a call centre, where" in s, rel)
         t = _swap(t, "</a><Football /></div>", "</a></div>", lambda s: "<Football />" not in s, rel)
-        return _swap(t, 'import { Football, SketchFilter } from "./Doodles";', 'import { SketchFilter } from "./Doodles";',
-                     lambda s: "Football" not in s, rel)
+        t = _swap(t, 'import { Football, SketchFilter } from "./Doodles";', 'import { SketchFilter } from "./Doodles";',
+                  lambda s: "Football" not in s, rel)
+        # Phones (Dipesh, 20 Dec 2026): the whole card opens the case study, no separate button. It is
+        # only reachable once a tap has pinned it open; on hover and keyboard focus it stays a preview.
+        return replace_once(t, PREVIEW_BODY, PREVIEW_CARD, rel)
     _edit(work / rel, fix)
     _append_css(work, "story-tweaks.css")
 
@@ -994,6 +1032,7 @@ EXTRA_STEPS: list = [
     ("lightbox", patch_lightbox),
     ("back to top", patch_back_to_top),
     ("footer home", patch_footer_home),
+    ("footer order", patch_footer_order),
     ("type scale", patch_type),
 ]
 

@@ -532,6 +532,8 @@ class AboutFooterTest(unittest.TestCase):
             extra = (Path(__file__).resolve().parent / "patches/about-footer.css").read_text()
             self.assertIn("mask-image: linear-gradient(to bottom, transparent", extra)
             self.assertIn(".about-ending { background: transparent; }", extra)
+            # "Back to the story" kept 4.5:1 over About's painting at every width (it fell to 4.33 near 1024px).
+            self.assertIn(".about-ending .case-next > a:first-child::before {", extra)
             self.assertIn("Back to the story", about)
             end = about.index('<div className="case-ending about-ending">')
             self.assertLess(end, about.index("<PageFooter"))  # the footer sits inside the painted ending
@@ -628,9 +630,9 @@ class SiteFooterTest(unittest.TestCase):
             for gone in ("case-footer", "case-hello", "case-email", "case-legals"):
                 self.assertNotIn(gone, foot)
             contact = foot.index('<section id="contact" className="vista-contact"')
-            menu = foot.index('className="footer-column footer-menu"')
-            self.assertLess(contact, menu)  # contact first, as on the homepage (it leads on phones)
-            self.assertLess(menu, foot.index('className="footer-column footer-cases"'))
+            cases = foot.index('className="footer-column footer-cases"')
+            self.assertLess(contact, cases)  # contact first, as on the homepage (it leads on phones)
+            self.assertLess(cases, foot.index('className="footer-column footer-menu"'))  # Case Studies, then Menu (20 Dec 2026)
             self.assertIn('<a className="contact-cta" href="mailto:contact@dipeshgurav.com" target="_blank" rel="noreferrer">', foot)
             self.assertEqual(foot.count("<CopyButton value="), 2)
             self.assertEqual(foot.count('className="contact-email"'), 2)
@@ -785,6 +787,15 @@ class BackToTopTest(unittest.TestCase):
             for rel in ("src/components/Vista.tsx", "src/components/PageFooter.tsx"):
                 self.assertEqual((w / rel).read_text().count(home), 1, rel)
             self.assertIn(("footer home", patch.patch_footer_home), patch.EXTRA_STEPS)
+            # Case Studies before Menu at every width, in the markup too (Dipesh, 20 Dec 2026).
+            for rel in ("src/components/Vista.tsx", "src/components/PageFooter.tsx"):
+                text = (w / rel).read_text()
+                self.assertLess(text.index("footer-column footer-cases"), text.index("footer-column footer-menu"), rel)
+            self.assertIn(("footer order", patch.patch_footer_order), patch.EXTRA_STEPS)
+            order = (PATCHES / "footer-order.css").read_text()
+            self.assertEqual((w / "src/styles.css").read_text().count(order), 1)
+            self.assertIn("@media (min-width: 1001px)", order)
+            self.assertIn("@media (min-width: 761px) and (max-width: 1000px)", order)
             layout = (Path(patch.__file__).resolve().parent / "patches/footer-layout.css").read_text()
             phone = layout[layout.index("@media (max-width: 760px)"):]
             self.assertIn(".footer-menu { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));", phone)
@@ -806,6 +817,11 @@ class StoryTweaksTest(unittest.TestCase):
             extra = (PATCHES / "story-tweaks.css").read_text()
             self.assertEqual((w / "src/styles.css").read_text().count(extra), 1)
             self.assertIn("@media (hover: none)", extra)
+            # Phones: the whole card opens the case study; no separate button (Dipesh, 20 Dec 2026).
+            self.assertNotIn("vista-preview-open", vista)
+            self.assertNotIn("Open case study", vista)
+            self.assertEqual(vista.count('<ProjectLink className="vista-preview-card" href={shown.href} tabIndex={pinned && open ? undefined : -1}'), 1)
+            self.assertIn(".vista-preview-card {", extra)
             self.assertIn(("story tweaks", patch.patch_story_tweaks), patch.EXTRA_STEPS)
 
     def test_phone_footer_lists_case_studies_first(self):

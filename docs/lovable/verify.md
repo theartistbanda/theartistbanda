@@ -91,6 +91,15 @@ whole on large screens and drawn wider than the screen on phones, so none was cr
 - About: ten skills shown, "Show all 74 skills and tools" opens the rest (aria-expanded), all 74 in the
   HTML. axe clean on all 22, no sideways scroll, Safari's engine with the same fonts.
 
+## Footer order, story card (20 Dec 2026)
+
+- Case Studies before Menu on the homepage, About and Maestro at 320, 390, 760, 800, 1000, 1024, 1440
+  and 2560 wide; also first in the markup, so in reading and Tab order.
+- Phones: one tap on a product shows the card; a tap on its picture, name or description opens that case
+  study (YourHour, LevelUp, Maestro). Desktop hover and click unchanged; the card is not a tab stop there.
+- Footer text 4.81:1 or better at 320 to 2560; About's "Back to the story" 5.95:1 or better (was 4.33:1
+  near 1024px). axe clean on all 22, no sideways scroll, Safari's engine with the same fonts.
+
 ## Not checked locally
 
 - Vercel redirects (`vercel.json`): check on the preview deployment.

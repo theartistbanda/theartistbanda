@@ -6,3 +6,7 @@
 .about-ending { background: transparent; }
 .about-ending::before { background: none; }
 .case-ending-stage { position: absolute; inset: 0; z-index: -2; overflow: hidden; pointer-events: none; mask-image: linear-gradient(to bottom, transparent, black 240px); }
+/* "Back to the story" sits on a soft wash, as the footer text does: over the painting it fell to 4.33:1
+   between about 1000 and 1100px wide (measured 20 Dec 2026). */
+.about-ending .case-next > a:first-child { position: relative; isolation: isolate; }
+.about-ending .case-next > a:first-child::before { content: ""; position: absolute; inset: -0.75rem -1.25rem; z-index: -1; border-radius: 1.5rem; background: color-mix(in oklab, var(--background) 76%, transparent); filter: blur(12px); pointer-events: none; }

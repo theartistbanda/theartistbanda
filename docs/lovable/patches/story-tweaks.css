@@ -4,3 +4,8 @@
 @media (hover: none) {
   .vista-preview { left: 50%; top: auto; bottom: 74px; width: min(300px, calc(100vw - 48px)); translate: -50% 0; rotate: -1.5deg; }
 }
+
+/* The card is the link to the case study (Dipesh, 20 Dec 2026); it covers the card's padding so a tap
+   anywhere on it opens the study. Only live once a tap has pinned the card open. */
+.vista-preview-card { display: flex; flex-direction: column; margin: -0.5rem -0.5rem -0.875rem; padding: 0.5rem 0.5rem 0.875rem; border-radius: 1.125rem; color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.vista-preview-card:focus-visible { outline: 2px solid var(--story-ink); outline-offset: 2px; }
