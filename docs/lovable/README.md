@@ -11,7 +11,7 @@
   faster reveals (`patches/reveal.css`), the footer layout (`patches/footer-layout.css`) and the
   About footer, copy buttons (`patches/CopyButton.tsx`, `patches/copy.css`), email links in a new tab,
   the story wash (`patches/story.css`), the homepage footer on every page (`patch_site_footer`), the phone
-  header with "DG" and a Menu button below 400px (`patches/header.css`), Patrick Hand in place of
+  header with "DG", About and Case Studies (`patches/header.css`), Patrick Hand in place of
   Caveat and Reenie Beanie (`patches/hand.css`), About without the six beliefs or the Aatmnirbhar section and with the longer
   skills in their own full-width row, ten shown and the rest behind a button, and his Notable lines (`patch_about_edits`, `patches/about-facts.css`, `patches/SkillsList.tsx`), "Back to top" to the header and Home in the footer menu (`patch_back_to_top`, `patch_footer_home`), Case Studies before Menu at every width (`patch_footer_order`), the phone story card as one link, the story tweaks (`patches/story-tweaks.css`: no underline on "a call centre", no football
   by "Say hi", the phone popup fades where it is), the phone image viewer (`patches/ZoomImage.tsx`, `patches/lightbox.css`),

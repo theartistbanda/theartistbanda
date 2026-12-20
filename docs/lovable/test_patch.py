@@ -673,7 +673,11 @@ class PhoneHeaderTest(unittest.TestCase):
             extra = (PATCHES / "header.css").read_text()
             self.assertEqual(css.count(extra), 1)
             self.assertIn(".shared-header nav svg { display: none; }", extra)
-            self.assertIn("@media (max-width: 399px)", extra)
+            # Phones show only About and Case Studies (Dipesh, 20 Dec 2026), so they fit one line at 320px
+            # and the Menu button is no longer shown.
+            phone = extra[extra.index("@media (max-width: 760px)"):]
+            self.assertIn('.shared-header nav a[href$="dipesh-gurav-cv.pdf"], .shared-header nav a[href^="mailto:"] { display: none; }', phone)
+            self.assertNotIn("@media (max-width: 399px)", extra)
             steps = [n for n, _ in patch.EXTRA_STEPS]
             self.assertIn(("phone header", patch.patch_phone_header), patch.EXTRA_STEPS)
             self.assertLess(steps.index("mail in a new tab"), steps.index("phone header"))
